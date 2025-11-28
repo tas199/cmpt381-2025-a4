@@ -20,9 +20,9 @@ public class Star
         this.x = x;
         this.y = y;
         this.top = y;
-        this.bottom = y+50;
+        this.bottom = y;
         this.left = x;
-        this.right = x+50;
+        this.right = x;
 
     }
 
@@ -38,16 +38,49 @@ public class Star
         return this.y;
     }
 
-    public void setStar(double x, double y)
+    public double getTop()
     {
-        this.x = x;
-        this.y = y;
+        return this.top;
     }
 
-    public void moveStar(double dX, double dY)
+    public double getBottom()
     {
-        x += dX;
-        y += dY;
+        return this.bottom;
+    }
+
+    public double getLeft() {
+        return this.left;
+    }
+
+    public double getRight()
+    {
+        return this.right;
+    }
+
+    public void move(double dX, double dY)
+    {
+        this.x += dX;
+        this.y += dY;
+        this.top += dY;
+        this.bottom += dY;
+        this.left += dX;
+        this.right += dX;
+    }
+
+    public void resize(double x2, double y2)
+    {
+        if (x2 <= this.x)
+        {
+            x2 = this.x;
+        }
+        if (y2 <= this.y)
+        {
+            y2 = this.y;
+        }
+        this.top = this.y;
+        this.bottom = y2;
+        this.left = this.x;
+        this.right = x2;
     }
 
     public double getWidth()
@@ -59,6 +92,37 @@ public class Star
     {
         return this.bottom - this.top;
     }
+
+    public boolean contains(double x, double y)
+    {
+        double centerX, centerY;
+        double dx, dy;
+        double radiusX, radiusY;
+        double ellipse;
+
+        centerX = (this.right + this.left)/2;
+        centerY = (this.bottom + this.top)/2;
+
+        dx = x - centerX;
+        dy = y - centerY;
+
+        radiusX = (this.right - this.left)/2;
+        radiusY = (this.bottom - this.top)/2;
+
+
+        ellipse = (dx*dx)/(radiusX*radiusX) + (dy*dy)/(radiusY*radiusY);
+
+        return ellipse <= 1.0;
+
+    }
+
+    public boolean isDragRightBottom()
+    {
+        return (this.right > this.left+5) && (this.bottom > this.top+5);
+    }
+
+
+
 
 
 }
