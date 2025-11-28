@@ -13,7 +13,7 @@ public class StarView extends StackPane implements Subscriber
     private GraphicsContext gc;
 
     private StarModel model;
-    //private InteractionModel iModel;
+    private InteractionModel iModel;
 
     public StarView()
     {
@@ -34,12 +34,17 @@ public class StarView extends StackPane implements Subscriber
         gc.clearRect(0, 0, myCanvas.getWidth(), myCanvas.getHeight());
         for (Star s : this.model.getStars())
         {
-            drawStar_helper(this.gc, s);
+            drawStar(this.gc, s);
+            drawOuterOval(this.gc, s);
+            if (s == iModel.getSelected())
+            {
+                drawOuterOvalSelected(this.gc, s);
+            }
+
         }
     }
 
-
-    private void drawStar_helper(GraphicsContext gc, Star s)
+    private void drawStar(GraphicsContext gc, Star s)
     {
         double w, h;
         double cX, cY;
@@ -48,23 +53,15 @@ public class StarView extends StackPane implements Subscriber
         w = s.getWidth();
         h = s.getHeight();
 
+        // center
         cX = s.getLeft() + w/2;
         cY = s.getTop() + h/2;
-
-        // circle
-        /*
-        gc.setLineDashes(10);
-        gc.setLineWidth(1);
-        gc.setStroke(Color.BLACK);
-        gc.strokeOval(s.getLeft(), s.getTop(), w, h);
-        gc.setLineDashes(0);
-
-         */
 
         // 4 points star shape
         gc.setFill(Color.LIMEGREEN);
         gc.setStroke(Color.BLACK);
         gc.setLineWidth(1);
+        gc.setLineDashes();
         x_pt = new double[8];
         y_pt = new double[8];
         // left point
@@ -94,9 +91,66 @@ public class StarView extends StackPane implements Subscriber
 
         gc.fillPolygon(x_pt, y_pt, 8);
         gc.strokePolygon(x_pt, y_pt, 8);
+    }
 
+    private void drawOuterOval(GraphicsContext gc, Star s)
+    {
+        double top, left;
+        double w, h;
+
+        w = s.getWidth();
+        h = s.getHeight();
+
+        top = s.getTop();
+        left = s.getLeft();
+
+        // center
+        gc.setLineDashes(5);
+        gc.setLineWidth(1);
+        gc.setStroke(Color.BLACK);
+        gc.strokeOval(left, top, w, h);
 
     }
+
+    private void drawOuterOvalSelected(GraphicsContext gc, Star s)
+    {
+        double top, bottom, left, right;
+        double w, h;
+        double cX, cY;
+
+        w = s.getWidth();
+        h = s.getHeight();
+
+        top = s.getTop();
+        bottom = s.getBottom();
+        left = s.getLeft();
+        right = s.getRight();
+
+        // center
+        cX = left + w/2;
+        cY = top + h/2;
+
+        gc.setLineDashes(5);
+        gc.setLineWidth(1);
+        gc.setStroke(Color.RED);
+        gc.strokeOval(left, top, w, h);
+        // to resize point
+        gc.strokeLine(cX, bottom, right, bottom);
+        gc.strokeLine(right, cY, right, bottom);
+        // to rotate point
+        gc.strokeLine(cX, top, cX, top-40);
+
+        //resize point
+        gc.setFill(Color.RED);
+        gc.setStroke(Color.BLACK);
+        gc.setLineDashes();
+        gc.fillOval(right-5, bottom-5, 10, 10);
+        gc.strokeOval(right-5, bottom-5, 10, 10);
+        // to rotate point
+        gc.fillOval(cX-5, top-35, 10, 10);
+        gc.strokeOval(cX-5, top-35, 10, 10);
+    }
+
     public void update()
     {
         draw();
@@ -107,4 +161,8 @@ public class StarView extends StackPane implements Subscriber
         this.model = model;
     }
 
+    public void setIModel(InteractionModel iModel)
+    {
+        this.iModel = iModel;
+    }
 }
