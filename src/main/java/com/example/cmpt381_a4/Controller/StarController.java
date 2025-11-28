@@ -59,11 +59,10 @@ public class StarController
 
     public void handleMouseDragged(MouseEvent e)
     {
-        this.prevX = e.getX();
-        this.prevY = e.getY();
         this.dX = e.getX() - this.prevX;
         this.dY = e.getY() - this.prevY;
-
+        this.prevX = e.getX();
+        this.prevY = e.getY();
 
         switch (this.state)
         {
@@ -76,11 +75,11 @@ public class StarController
             }
             case RESIZING ->
             {
-                this.model.resize(iModel.getSelected(), e.getX(), e.getY());
+                this.model.resize(this.iModel.getSelected(), e.getX(), e.getY());
             }
             case DRAGGING ->
             {
-                this.model.move(iModel.getSelected(), dX, dY);
+                this.model.move(iModel.getSelected(), this.dX, this.dY);
             }
         }
 
