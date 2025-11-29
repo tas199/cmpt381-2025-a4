@@ -21,6 +21,9 @@ public class StarController
     private double prevX, prevY;
     private double dX, dY;
 
+    private double initAngle;
+    private double prevAngle;
+
     private enum InteractionState
     {
         READY, CREATED, DRAGGING, RESIZING, ROTATING
@@ -60,6 +63,12 @@ public class StarController
                 else if (this.iModel.isOnRotateButton(e.getX(), e.getY()))
                 {
                     this.state = InteractionState.ROTATING;
+                    Star s = iModel.getSelected();
+                    double cX = s.getCenterX();
+                    double cY = s.getCenterY();
+                    this.initAngle = s.getAngle();
+                    this.prevAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
+
                 }
                 else
                 {
@@ -109,10 +118,12 @@ public class StarController
                 Star s = this.iModel.getSelected();
                 if (s != null)
                 {
-                    double centerX = s.getLeft() + (s.getWidth() / 2);
-                    double centerY = s.getHeight() + (s.getHeight()/ 2);
-                    double angle = Math.toDegrees(Math.atan2(this.prevY-centerY, this.prevX-centerX));
-                    s.setAngle(angle);
+                    double cX  = s.getCenterX();
+                    double cY = s.getCenterY();
+                    double currAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
+                    double deltaAngle = currAngle - prevAngle;
+
+                    s.setAngle(this.initAngle + deltaAngle);
                 }
 
             }

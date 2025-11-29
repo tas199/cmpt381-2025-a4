@@ -106,6 +106,16 @@ public class Star
         return this.bottom - this.top;
     }
 
+    public double getCenterX()
+    {
+        return this.left + getWidth() / 2;
+    }
+
+    public double getCenterY()
+    {
+        return this.top + getHeight() / 2;
+    }
+
     public boolean contains(double x, double y)
     {
         double centerX, centerY;

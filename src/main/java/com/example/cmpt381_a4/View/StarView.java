@@ -63,14 +63,38 @@ public class StarView extends StackPane implements Subscriber
 
         for (Star s : this.model.getStars())
         {
-            drawStar(this.gc, s);
-            drawOuterOval(this.gc, s);
-            if (s == iModel.getSelected())
-            {
-                drawOuterOvalSelected(this.gc, s);
-            }
+            draw_helper(this.gc, s);
             offScreenBitmap(s);
         }
+    }
+
+    private void draw_helper(GraphicsContext gc, Star s)
+    {
+        double w, h;
+        double cX, cY;
+
+        w = s.getWidth();
+        h = s.getHeight();
+
+        // center
+        cX = s.getLeft() + w/2;
+        cY = s.getTop() + h/2;
+
+        // center rotation
+        gc.save();
+        gc.translate(cX, cY);
+        gc.rotate(s.getAngle());
+        gc.translate(-cX, -cY);
+
+        drawStar(gc, s);
+        drawOuterOval(gc, s);
+        if (s == iModel.getSelected())
+        {
+            drawOuterOvalSelected(this.gc, s);
+        }
+
+
+        gc.restore();
     }
 
     private void drawStar(GraphicsContext gc, Star s)
@@ -78,7 +102,6 @@ public class StarView extends StackPane implements Subscriber
         double w, h;
         double cX, cY;
         double[] x_pt, y_pt ;
-
 
         w = s.getWidth();
         h = s.getHeight();
@@ -119,13 +142,8 @@ public class StarView extends StackPane implements Subscriber
         x_pt[7] = cX - w/8;
         y_pt[7] = cY + h/8;
 
-        gc.save();
-        gc.translate(cX, cY);
-        gc.rotate(s.getAngle());
-        gc.translate(-cX, -cY);
         gc.fillPolygon(x_pt, y_pt, 8);
         gc.strokePolygon(x_pt, y_pt, 8);
-        gc.restore();
     }
 
     private void drawOuterOval(GraphicsContext gc, Star s)
