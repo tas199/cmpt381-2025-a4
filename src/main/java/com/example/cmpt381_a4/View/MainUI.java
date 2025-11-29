@@ -1,3 +1,10 @@
+/*
+Name: Tanakan Sojisirikul
+NSID: tas199
+Student#: 11175553
+Course: CMPT381-01 T05
+*/
+
 package com.example.cmpt381_a4.View;
 
 import com.example.cmpt381_a4.Controller.*;
@@ -20,6 +27,7 @@ public class MainUI extends Pane
         view.setIModel(iModel);
         controller.setModel(model);
         controller.setIModel(iModel);
+        controller.setView(view);
         model.addSubscriber(view);
 
         this.getChildren().add(view);

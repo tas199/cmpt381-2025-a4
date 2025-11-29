@@ -1,12 +1,22 @@
+/*
+Name: Tanakan Sojisirikul
+NSID: tas199
+Student#: 11175553
+Course: CMPT381-01 T05
+*/
+
 package com.example.cmpt381_a4.Controller;
 
 import com.example.cmpt381_a4.Model.*;
+import com.example.cmpt381_a4.View.StarView;
 import javafx.scene.input.MouseEvent;
 
 public class StarController
 {
     private StarModel model;
     private InteractionModel iModel;
+
+    private StarView view;
 
     private double prevX, prevY;
     private double dX, dY;
@@ -27,6 +37,13 @@ public class StarController
         this.iModel = im;
     }
 
+    public void setView(StarView v)
+    {
+        this.view = v;
+    }
+
+
+
     public void handleMousePressed(MouseEvent e)
     {
         this.prevX = e.getX();
@@ -41,7 +58,7 @@ public class StarController
                 }
                 else
                 {
-                    Star s = this.model.whichStar(e.getX(), e.getY());
+                    Star s = this.view.whichStar(e.getX(), e.getY());
                     if (s == null)
                     {
                         this.state = InteractionState.CREATED;
@@ -76,6 +93,7 @@ public class StarController
             case RESIZING ->
             {
                 this.model.resize(this.iModel.getSelected(), e.getX(), e.getY());
+                // todo resize minimum 5
             }
             case DRAGGING ->
             {
