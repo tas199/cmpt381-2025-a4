@@ -1,11 +1,24 @@
+/*
+Name: Tanakan Sojisirikul
+NSID: tas199
+Student#: 11175553
+Course: CMPT381-01 T05
+*/
+
 package com.example.cmpt381_a4.View;
 
 import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class StarView extends StackPane implements Subscriber
 {
@@ -15,11 +28,14 @@ public class StarView extends StackPane implements Subscriber
     private StarModel model;
     private InteractionModel iModel;
 
+    private Map<Star, WritableImage> buffers = new HashMap<>();
+    private Map<Star, PixelReader> readers = new HashMap<>();
     public StarView()
     {
         myCanvas = new Canvas(1500, 900);
         gc = myCanvas.getGraphicsContext2D();
         this.getChildren().add(myCanvas);
+
     }
 
     public void setupEvents(StarController controller)
@@ -32,6 +48,9 @@ public class StarView extends StackPane implements Subscriber
     public void draw()
     {
         gc.clearRect(0, 0, myCanvas.getWidth(), myCanvas.getHeight());
+        buffers.clear();
+        readers.clear();
+
         for (Star s : this.model.getStars())
         {
             drawStar(this.gc, s);
@@ -40,7 +59,7 @@ public class StarView extends StackPane implements Subscriber
             {
                 drawOuterOvalSelected(this.gc, s);
             }
-
+            offScreenBitmap(s);
         }
     }
 
@@ -151,6 +170,61 @@ public class StarView extends StackPane implements Subscriber
         gc.strokeOval(cX-5, top-35, 10, 10);
     }
 
+    public void offScreenBitmap(Star s)
+    {
+        double w, h;
+        double cX, cY;
+        double[] x_pt, y_pt ;
+
+        w = Math.max(s.getWidth(), 1);
+        h = Math.max(s.getHeight(), 1);
+
+        // center
+        cX = 0 + w/2;
+        cY = 0 + h/2;
+
+        Canvas offscreen = new Canvas(w, h);
+        GraphicsContext offscreenGC = offscreen.getGraphicsContext2D();
+        WritableImage buffer = new WritableImage((int) w,  (int) h);
+
+        offscreenGC.setFill(Color.BLACK);
+        offscreenGC.fillRect(0, 0, w, h);
+
+        // 4 points star shape
+        offscreenGC.setFill(Color.WHITE);
+        x_pt = new double[8];
+        y_pt = new double[8];
+        // left point
+        x_pt[0] = cX - w/2;
+        y_pt[0] = cY + 0;
+        // joint b/w left&top
+        x_pt[1] = cX - w/8;
+        y_pt[1] = cY - h/8;
+        // top point
+        x_pt[2] = cX + 0;
+        y_pt[2] = cY - h/2;
+        // joint b/w top&right
+        x_pt[3] = cX + w/8;
+        y_pt[3] = cY - h/8;
+        // right point
+        x_pt[4] = cX + w/2;
+        y_pt[4] = cY - 0;
+        // joint point b/w right&bottom
+        x_pt[5] = cX + w/8;
+        y_pt[5] = cY + h/8;
+        // bottom
+        x_pt[6] = cX + 0;
+        y_pt[6] = cY + h/2;
+        // joint point b/w bottom
+        x_pt[7] = cX - w/8;
+        y_pt[7] = cY + h/8;
+
+        offscreenGC.fillPolygon(x_pt, y_pt, 8);
+        offscreen.snapshot(null, buffer);
+        this.buffers.put(s, buffer);
+        this.readers.put(s, buffer.getPixelReader());
+    }
+
     public void update()
     {
         draw();
@@ -164,5 +238,36 @@ public class StarView extends StackPane implements Subscriber
     public void setIModel(InteractionModel iModel)
     {
         this.iModel = iModel;
+    }
+
+    public Star whichStar(double x, double y)
+    {
+        int px, py;
+        px = 0;
+        py = 0;
+
+        for (Star s : this.model.getStars())
+        {
+            WritableImage buffer = buffers.get(s);
+            PixelReader reader = readers.get(s);
+
+            if (buffer != null && reader != null)
+            {
+                px = (int) (x - s.getX());
+                py = (int) (y - s.getY());
+            }
+               // if x and y inside bitmap (rectangle) boundary
+               if (px >= 0 && px < buffer.getWidth() &&
+                       py >= 0 && py < buffer.getHeight())
+               {
+                   // if mouse on the white color
+                   if (reader.getColor(px, py).equals(Color.WHITE))
+                   {
+                       return s;
+                   }
+               }
+           }
+        // mouse not on a star
+       return null;
     }
 }
