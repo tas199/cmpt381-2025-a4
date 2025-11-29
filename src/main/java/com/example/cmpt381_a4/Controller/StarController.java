@@ -45,8 +45,6 @@ public class StarController
         this.view = v;
     }
 
-
-
     public void handleMousePressed(MouseEvent e)
     {
         this.prevX = e.getX();
@@ -63,7 +61,7 @@ public class StarController
                 else if (this.iModel.isOnRotateButton(e.getX(), e.getY()))
                 {
                     this.state = InteractionState.ROTATING;
-                    Star s = iModel.getSelected();
+                    Star s = this.iModel.getSelected();
                     double cX = s.getCenterX();
                     double cY = s.getCenterY();
                     this.initAngle = s.getAngle();
@@ -106,8 +104,13 @@ public class StarController
             }
             case RESIZING ->
             {
-                this.model.resize(this.iModel.getSelected(), e.getX(), e.getY());
+
+                double rX = this.iModel.rotateX(e.getX(), e.getY());
+                double rY = this.iModel.rotateY(e.getX(), e.getY());
+
+                this.model.resize(this.iModel.getSelected(), rX, rY);
                 // todo resize minimum 5
+
             }
             case DRAGGING ->
             {
@@ -121,7 +124,7 @@ public class StarController
                     double cX  = s.getCenterX();
                     double cY = s.getCenterY();
                     double currAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
-                    double deltaAngle = currAngle - prevAngle;
+                    double deltaAngle = currAngle - this.prevAngle;
 
                     s.setAngle(this.initAngle + deltaAngle);
                 }
@@ -150,7 +153,6 @@ public class StarController
         this.state = InteractionState.READY;
 
     }
-
 
 
 }
