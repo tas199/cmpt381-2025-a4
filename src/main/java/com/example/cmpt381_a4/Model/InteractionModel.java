@@ -38,14 +38,7 @@ public class InteractionModel
         this.subs.notifySubscribers();
     }
 
-    private double distance(double x1, double x2, double y1, double y2)
-    {
-        double dist;
-        dist = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
-        return dist;
-    }
-
-    public boolean isOnResize(double x, double y)
+    public boolean isOnResizeButton(double x, double y)
     {
         double buttonSize;
         double inT, inB, inL, inR;
@@ -65,5 +58,37 @@ public class InteractionModel
 
 
     }
+
+    public boolean isOnRotateButton(double x, double y)
+    {
+        double buttonSize;
+        double atX, atY;
+        double inT, inB, inL, inR;
+        if (this.selected == null)
+        {
+            return false;
+        }
+
+        buttonSize = 10;
+        atX = this.selected.getLeft() + (this.selected.getWidth()/2);
+        atY = this.selected.getTop()-30;
+
+        inT = atY - buttonSize / 2;
+        inB = atY + buttonSize / 2;
+        inL = atX - buttonSize / 2;
+        inR = atX + buttonSize / 2;
+
+        return (x >= inL && x <= inR &&
+                y >= inT && y <= inB);
+
+
+    }
+
+    public void notifySubscribers()
+    {
+        this.subs.notifySubscribers();
+    }
+
+
 
 }

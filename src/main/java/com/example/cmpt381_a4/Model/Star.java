@@ -14,6 +14,8 @@ public class Star
 
     private double top, bottom, left, right;
 
+    private double angle;
+
     /* class's constructor*/
     public Star(double x, double y)
     {
@@ -23,6 +25,7 @@ public class Star
         this.bottom = y;
         this.left = x;
         this.right = x;
+        this.angle = 0;
 
     }
 
@@ -55,6 +58,16 @@ public class Star
     public double getRight()
     {
         return this.right;
+    }
+
+    public double getAngle()
+    {
+        return angle;
+    }
+
+    public void setAngle(double angle)
+    {
+        this.angle = angle;
     }
 
     public void move(double dX, double dY)

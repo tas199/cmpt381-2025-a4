@@ -23,7 +23,7 @@ public class StarController
 
     private enum InteractionState
     {
-        READY, CREATED, DRAGGING, RESIZING
+        READY, CREATED, DRAGGING, RESIZING, ROTATING
     }
 
     private InteractionState state = InteractionState.READY;
@@ -48,13 +48,18 @@ public class StarController
     {
         this.prevX = e.getX();
         this.prevY = e.getY();
+
         switch (this.state)
         {
             case READY ->
             {
-                if (this.iModel.isOnResize(e.getX(), e.getY()))
+                if (this.iModel.isOnResizeButton(e.getX(), e.getY()))
                 {
                     this.state = InteractionState.RESIZING;
+                }
+                else if (this.iModel.isOnRotateButton(e.getX(), e.getY()))
+                {
+                    this.state = InteractionState.ROTATING;
                 }
                 else
                 {
@@ -98,6 +103,18 @@ public class StarController
             case DRAGGING ->
             {
                 this.model.move(iModel.getSelected(), this.dX, this.dY);
+            }
+            case ROTATING ->
+            {
+                Star s = this.iModel.getSelected();
+                if (s != null)
+                {
+                    double centerX = s.getLeft() + (s.getWidth() / 2);
+                    double centerY = s.getHeight() + (s.getHeight()/ 2);
+                    double angle = Math.toDegrees(Math.atan2(this.prevY-centerY, this.prevX-centerX));
+                    s.setAngle(angle);
+                }
+
             }
         }
 

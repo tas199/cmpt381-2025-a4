@@ -43,10 +43,15 @@ public class StarView extends StackPane implements Subscriber
         setOnMousePressed(e ->
         {
             controller.handleMousePressed(e);
-            draw();;
+            draw();
 
         });
-        setOnMouseDragged(controller:: handleMouseDragged);
+        setOnMouseDragged(e ->
+        {
+            controller.handleMouseDragged(e);
+            draw();
+
+        });;
         setOnMouseReleased(controller:: handleMouseReleased);
     }
 
@@ -73,6 +78,7 @@ public class StarView extends StackPane implements Subscriber
         double w, h;
         double cX, cY;
         double[] x_pt, y_pt ;
+
 
         w = s.getWidth();
         h = s.getHeight();
@@ -113,8 +119,13 @@ public class StarView extends StackPane implements Subscriber
         x_pt[7] = cX - w/8;
         y_pt[7] = cY + h/8;
 
+        gc.save();
+        gc.translate(cX, cY);
+        gc.rotate(s.getAngle());
+        gc.translate(-cX, -cY);
         gc.fillPolygon(x_pt, y_pt, 8);
         gc.strokePolygon(x_pt, y_pt, 8);
+        gc.restore();
     }
 
     private void drawOuterOval(GraphicsContext gc, Star s)
@@ -224,10 +235,15 @@ public class StarView extends StackPane implements Subscriber
         x_pt[7] = cX - w/8;
         y_pt[7] = cY + h/8;
 
+        offscreenGC.save();
+        offscreenGC.translate(cX, cY);
+        offscreenGC.rotate(s.getAngle());
+        offscreenGC.translate(-cX, -cY);
         offscreenGC.fillPolygon(x_pt, y_pt, 8);
         offscreen.snapshot(null, buffer);
         this.buffers.put(s, buffer);
         this.readers.put(s, buffer.getPixelReader());
+        offscreenGC.restore();
     }
 
     public void update()
