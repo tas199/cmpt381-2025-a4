@@ -80,7 +80,7 @@ public class Star
         this.right += dX;
     }
 
-    public void resize(double x2, double y2)
+    public void resizeForCreate(double x2, double y2)
     {
         if (x2 <= this.x)
         {
@@ -89,6 +89,23 @@ public class Star
         if (y2 <= this.y)
         {
             y2 = this.y;
+        }
+        this.top = this.y;
+        this.bottom = y2;
+        this.left = this.x;
+        this.right = x2;
+    }
+
+    public void resize(double x2, double y2)
+    {
+        double min = 15;
+        if (x2 <= this.x+min)
+        {
+            x2 = this.x+min;
+        }
+        if (y2 <= this.y+min)
+        {
+            y2 = this.y+min;
         }
         this.top = this.y;
         this.bottom = y2;
@@ -116,28 +133,6 @@ public class Star
         return this.top + getHeight() / 2;
     }
 
-    public boolean contains(double x, double y)
-    {
-        double centerX, centerY;
-        double dx, dy;
-        double radiusX, radiusY;
-        double ellipse;
-
-        centerX = (this.right + this.left)/2;
-        centerY = (this.bottom + this.top)/2;
-
-        dx = x - centerX;
-        dy = y - centerY;
-
-        radiusX = (this.right - this.left)/2;
-        radiusY = (this.bottom - this.top)/2;
-
-
-        ellipse = (dx*dx)/(radiusX*radiusX) + (dy*dy)/(radiusY*radiusY);
-
-        return ellipse <= 1.0;
-
-    }
 
     public boolean isDragRightBottom()
     {

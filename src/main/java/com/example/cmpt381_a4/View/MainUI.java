@@ -11,7 +11,6 @@ import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
 
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.Region;
 
 public class MainUI extends Pane
 {

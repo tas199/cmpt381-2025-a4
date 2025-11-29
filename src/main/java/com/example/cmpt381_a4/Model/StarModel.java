@@ -56,33 +56,15 @@ public class StarModel
     }
 
 
-    public boolean contains(double x, double y)
-    {
-        for (Star s : this.stars)
-        {
-            if (s.contains(x, y))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public Star whichStar(double x, double y)
-    {
-        for (Star s : this.stars)
-        {
-            if (s.contains(x, y))
-            {
-                return s;
-            }
-        }
-        return null;
-    }
-
     public void resize(Star s, double x, double y)
     {
         s.resize(x, y);
+        this.subs.notifySubscribers();
+    }
+
+    public void resizeForCreate(Star s, double x, double y)
+    {
+        s.resizeForCreate(x, y);
         this.subs.notifySubscribers();
     }
 
@@ -91,8 +73,6 @@ public class StarModel
         s.move(x, y);
         this.subs.notifySubscribers();
     }
-
-
 
 
 }

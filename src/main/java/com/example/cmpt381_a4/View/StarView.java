@@ -52,7 +52,12 @@ public class StarView extends StackPane implements Subscriber
             draw();
 
         });;
-        setOnMouseReleased(controller:: handleMouseReleased);
+        setOnMouseReleased(e ->
+        {
+            controller.handleMouseReleased(e);
+            draw();
+
+        });;
     }
 
     public void draw()

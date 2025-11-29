@@ -26,7 +26,7 @@ public class StarController
 
     private enum InteractionState
     {
-        READY, CREATED, DRAGGING, RESIZING, ROTATING
+        READY, CREATED, DRAGGING, RESIZING, RESIZING_FOR_CREATE, ROTATING
     }
 
     private InteractionState state = InteractionState.READY;
@@ -100,7 +100,11 @@ public class StarController
                 Star s = this.model.createStar(e.getX(), e.getY());
                 this.model.addStar(s);
                 this.iModel.setSelected(s);
-                this.state = InteractionState.RESIZING;
+                this.state = InteractionState.RESIZING_FOR_CREATE;
+            }
+            case RESIZING_FOR_CREATE ->
+            {
+                this.model.resizeForCreate(this.iModel.getSelected(), e.getX(), e.getY());
             }
             case RESIZING ->
             {
@@ -109,8 +113,6 @@ public class StarController
                 double rY = this.iModel.rotateY(e.getX(), e.getY());
 
                 this.model.resize(this.iModel.getSelected(), rX, rY);
-                // todo resize minimum 5
-
             }
             case DRAGGING ->
             {
@@ -142,11 +144,12 @@ public class StarController
             {
                 this.iModel.clearSelected();
             }
-            case RESIZING ->
+            case RESIZING_FOR_CREATE ->
             {
                 if (!iModel.getSelected().isDragRightBottom())
                 {
                     this.model.removeStar(iModel.getSelected());
+                    this.iModel.clearSelected();
                 }
             }
         }

@@ -118,16 +118,12 @@ public class InteractionModel
 
         return (rX >= inL && rX <= inR &&
                 rY >= inT && rY <= inB);
-
-
     }
 
     public void notifySubscribers()
     {
         this.subs.notifySubscribers();
     }
-
-
 
 }
 
