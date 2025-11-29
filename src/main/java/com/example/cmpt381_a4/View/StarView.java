@@ -40,9 +40,14 @@ public class StarView extends StackPane implements Subscriber
 
     public void setupEvents(StarController controller)
     {
-        setOnMousePressed(controller::handleMousePressed);
-        setOnMouseDragged(controller::handleMouseDragged);
-        setOnMouseReleased(controller::handleMouseReleased);
+        setOnMousePressed(e ->
+        {
+            controller.handleMousePressed(e);
+            draw();;
+
+        });
+        setOnMouseDragged(controller:: handleMouseDragged);
+        setOnMouseReleased(controller:: handleMouseReleased);
     }
 
     public void draw()
