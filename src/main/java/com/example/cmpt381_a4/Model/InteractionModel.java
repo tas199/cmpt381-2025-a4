@@ -47,15 +47,21 @@ public class InteractionModel
 
     public boolean isOnResize(double x, double y)
     {
-        if (this.selected != null)
-        {
-            double dist = distance(this.selected.getX(), x, this.selected.getY(), y);
-            return dist <= 5;
-        }
-        else
+        double buttonSize;
+        double inT, inB, inL, inR;
+        if (this.selected == null)
         {
             return false;
         }
+
+        buttonSize = 10;
+        inT = this.selected.getBottom() - buttonSize / 2;
+        inB = this.selected.getBottom() + buttonSize / 2;
+        inL = this.selected.getRight() - buttonSize / 2;
+        inR = this.selected.getRight() + buttonSize / 2;
+
+        return (x >= inL && x <= inR &&
+                y >= inT && y <= inB);
 
 
     }
