@@ -9,6 +9,8 @@ package com.example.cmpt381_a4.Controller;
 
 import com.example.cmpt381_a4.Model.*;
 import com.example.cmpt381_a4.View.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
@@ -166,6 +168,18 @@ public class StarController
         }
         this.state = InteractionState.READY;
 
+    }
+
+    public void handleKeyPressed(KeyEvent e)
+    {
+        if (e.getCode() == KeyCode.DELETE ||  e.getCode() == KeyCode.BACK_SPACE)
+        {
+            if (this.iModel.getSelected() != null)
+            {
+                this.model.removeStar(this.iModel.getSelected());
+                this.iModel.clearSelected();
+            }
+        }
     }
 
 }

@@ -32,9 +32,14 @@ public class StarView extends StackPane implements Subscriber
     private Map<Star, PixelReader> readers = new HashMap<>();
     public StarView()
     {
-        myCanvas = new Canvas(1500, 900);
-        gc = myCanvas.getGraphicsContext2D();
+        this.myCanvas = new Canvas(1500, 900);
+        this.gc = myCanvas.getGraphicsContext2D();
         this.getChildren().add(myCanvas);
+
+        this.setMinSize(1500, 900);
+        this.setPrefSize(1500, 900);
+        this.setMaxSize(1500, 900);
+
 
     }
 
@@ -42,6 +47,7 @@ public class StarView extends StackPane implements Subscriber
     {
         setOnMousePressed(e ->
         {
+            requestFocus();
             controller.handleMousePressed(e);
             draw();
 
@@ -58,6 +64,11 @@ public class StarView extends StackPane implements Subscriber
             draw();
 
         });;
+        setOnKeyPressed(e ->
+        {
+            controller.handleKeyPressed(e);
+        });
+
     }
 
     private void draw()

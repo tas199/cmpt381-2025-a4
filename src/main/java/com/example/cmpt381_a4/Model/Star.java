@@ -133,7 +133,6 @@ public class Star
         return this.top + getHeight() / 2;
     }
 
-
     public boolean isDragRightBottom()
     {
         return (this.right > this.left+5) && (this.bottom > this.top+5);
