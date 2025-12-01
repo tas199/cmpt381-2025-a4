@@ -60,11 +60,11 @@ public class StarView extends StackPane implements Subscriber
         });;
     }
 
-    public void draw()
+    private void draw()
     {
-        gc.clearRect(0, 0, myCanvas.getWidth(), myCanvas.getHeight());
-        buffers.clear();
-        readers.clear();
+        this.gc.clearRect(0, 0, this.myCanvas.getWidth(), this.myCanvas.getHeight());
+        this.buffers.clear();
+        this.readers.clear();
 
         for (Star s : this.model.getStars())
         {
@@ -112,8 +112,8 @@ public class StarView extends StackPane implements Subscriber
         h = s.getHeight();
 
         // center
-        cX = s.getLeft() + w/2;
-        cY = s.getTop() + h/2;
+        cX = s.getCenterX();
+        cY = s.getCenterY();
 
         // 4 points star shape
         gc.setFill(Color.LIMEGREEN);
@@ -185,8 +185,8 @@ public class StarView extends StackPane implements Subscriber
         right = s.getRight();
 
         // center
-        cX = left + w/2;
-        cY = top + h/2;
+        cX = s.getCenterX();
+        cY = s.getCenterY();
 
         gc.setLineDashes(5);
         gc.setLineWidth(1);
@@ -258,6 +258,7 @@ public class StarView extends StackPane implements Subscriber
         x_pt[7] = cX - w/8;
         y_pt[7] = cY + h/8;
 
+        // center rotation, follow the green star
         offscreenGC.save();
         offscreenGC.translate(cX, cY);
         offscreenGC.rotate(s.getAngle());

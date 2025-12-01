@@ -8,7 +8,8 @@ Course: CMPT381-01 T05
 package com.example.cmpt381_a4.Controller;
 
 import com.example.cmpt381_a4.Model.*;
-import com.example.cmpt381_a4.View.StarView;
+import com.example.cmpt381_a4.View.*;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
 public class StarController
@@ -52,35 +53,45 @@ public class StarController
 
         switch (this.state)
         {
+
             case READY ->
             {
-                if (this.iModel.isOnResizeButton(e.getX(), e.getY()))
+                if (e.getButton() == MouseButton.PRIMARY)
                 {
-                    this.state = InteractionState.RESIZING;
-                }
-                else if (this.iModel.isOnRotateButton(e.getX(), e.getY()))
-                {
-                    this.state = InteractionState.ROTATING;
-                    Star s = this.iModel.getSelected();
-                    double cX = s.getCenterX();
-                    double cY = s.getCenterY();
-                    this.initAngle = s.getAngle();
-                    this.prevAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
-
-                }
-                else
-                {
-                    Star s = this.view.whichStar(e.getX(), e.getY());
-                    if (s == null)
+                    if (this.iModel.isOnResizeButton(e.getX(), e.getY()))
                     {
-                        this.state = InteractionState.CREATED;
+                        this.state = InteractionState.RESIZING;
+                    }
+                    else if (this.iModel.isOnRotateButton(e.getX(), e.getY()))
+                    {
+                        this.state = InteractionState.ROTATING;
+                        Star s = this.iModel.getSelected();
+                        double cX = s.getCenterX();
+                        double cY = s.getCenterY();
+                        this.initAngle = s.getAngle();
+                        this.prevAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
+                        this.iModel.notifySubscribers();
                     }
                     else
                     {
-                        this.iModel.setSelected(s);
-                        this.state = InteractionState.DRAGGING;
+                        Star s = this.view.whichStar(e.getX(), e.getY());
+                        if (s == null)
+                        {
+                            this.state = InteractionState.CREATED;
+                        }
+                        else
+                        {
+                            this.iModel.setSelected(s);
+                            this.state = InteractionState.DRAGGING;
+                        }
+
                     }
 
+                }
+                // right mouse click to unselected
+                else if (e.getButton() == MouseButton.SECONDARY)
+                {
+                    this.iModel.clearSelected();
                 }
             }
         }
@@ -156,6 +167,5 @@ public class StarController
         this.state = InteractionState.READY;
 
     }
-
 
 }
