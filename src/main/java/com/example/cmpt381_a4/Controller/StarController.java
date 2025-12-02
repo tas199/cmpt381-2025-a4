@@ -9,6 +9,7 @@ package com.example.cmpt381_a4.Controller;
 
 import com.example.cmpt381_a4.Model.*;
 import com.example.cmpt381_a4.View.*;
+import javafx.geometry.Point2D;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
@@ -122,10 +123,10 @@ public class StarController
             case RESIZING ->
             {
 
-                double rX = this.iModel.rotateX(e.getX(), e.getY());
-                double rY = this.iModel.rotateY(e.getX(), e.getY());
-
-                this.model.resize(this.iModel.getSelected(), rX, rY);
+                Point2D p = this.iModel.starLocal(this.iModel.getSelected(), e.getX(), e.getY());
+                Star s = this.iModel.getSelected();
+                // use canvas coordinate for resize, canvasPoint+starLocalPoint
+                this.model.resize(s,s.getLeft()+p.getX(), s.getTop() + p.getY());
             }
             case DRAGGING ->
             {

@@ -7,6 +7,9 @@ Course: CMPT381-01 T05
 
 package com.example.cmpt381_a4.Model;
 
+import javafx.geometry.Point2D;
+import javafx.scene.transform.Rotate;
+
 public class InteractionModel
 {
     /**/
@@ -38,33 +41,21 @@ public class InteractionModel
         this.subs.notifySubscribers();
     }
 
-    // calculation ref. [1][2]
-    public double rotateX(double x, double y)
+    public Point2D starLocal(Star s, double x, double y)
     {
-        double angleRad, sinA, cosA;
-        double dX, dY;
-        angleRad = Math.toRadians(-this.selected.getAngle());
-        sinA = Math.sin(angleRad);
-        cosA = Math.cos(angleRad);
-        dX = x - this.selected.getCenterX();
-        dY = y - this.selected.getCenterY();
+        Rotate r;
+        Point2D p;
+        // transform
+        Double tX, tY;
 
-        return dX*cosA - dY*sinA + this.selected.getCenterX();
+        r = new Rotate(-s.getAngle(), s.getCenterX(), s.getCenterY());
+        p = r.transform(x, y);
+
+        tX = p.getX() - s.getLeft();
+        tY = p.getY() - s.getTop();
+
+        return new Point2D(tX, tY);
     }
-
-    public double rotateY(double x, double y)
-    {
-        double angleRad, sinA, cosA;
-        double dX, dY;
-        angleRad = Math.toRadians(-this.selected.getAngle());
-        sinA = Math.sin(angleRad);
-        cosA = Math.cos(angleRad);
-        dX = x - this.selected.getCenterX();
-        dY = y - this.selected.getCenterY();
-
-        return dX*sinA + dY*cosA + this.selected.getCenterY();
-    }
-
 
     public boolean isOnResizeButton(double x, double y)
     {
@@ -76,19 +67,20 @@ public class InteractionModel
         double buttonSize;
         double inT, inB, inL, inR;
         double rX, rY;
+        Point2D p;
 
         buttonSize = 12;
-        inT = this.selected.getBottom() - buttonSize / 2;
-        inB = this.selected.getBottom() + buttonSize / 2;
-        inL = this.selected.getRight() - buttonSize / 2;
-        inR = this.selected.getRight() + buttonSize / 2;
+        inT = this.selected.getHeight() - buttonSize / 2;
+        inB = this.selected.getHeight() + buttonSize / 2;
+        inL = this.selected.getWidth() - buttonSize / 2;
+        inR = this.selected.getWidth() + buttonSize / 2;
 
-        rX = rotateX(x, y);
-        rY = rotateY(x, y);
+        p =  starLocal(this.selected, x, y);
+        rX = p.getX();
+        rY = p.getY();
 
         return (rX >= inL && rX <= inR &&
                 rY >= inT && rY <= inB);
-
     }
 
     public boolean isOnRotateButton(double x, double y)
@@ -103,18 +95,20 @@ public class InteractionModel
         double atX, atY;
         double inT, inB, inL, inR;
         double rX, rY;
+        Point2D p;
 
         buttonSize = 12;
-        atX = this.selected.getLeft() + (this.selected.getWidth()/2);
-        atY = this.selected.getTop()-30;
+        atX = this.selected.getWidth() / 2;
+        atY = -30;
 
         inT = atY - buttonSize / 2;
         inB = atY + buttonSize / 2;
         inL = atX - buttonSize / 2;
         inR = atX + buttonSize / 2;
 
-        rX = rotateX(x, y);
-        rY = rotateY(x, y);
+        p =  starLocal(this.selected, x, y);
+        rX = p.getX();
+        rY = p.getY();
 
         return (rX >= inL && rX <= inR &&
                 rY >= inT && rY <= inB);
@@ -126,7 +120,3 @@ public class InteractionModel
     }
 
 }
-
-//reference
-// [1] https://stackoverflow.com/questions/2259476/rotating-a-point-about-another-point-2d
-// [2] https://stackoverflow.com/questions/27664171/calculate-new-x-y-position-based-on-angle-center-x-y-is-facing-for-a-radar

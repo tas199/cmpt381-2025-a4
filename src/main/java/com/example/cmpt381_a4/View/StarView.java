@@ -10,6 +10,7 @@ package com.example.cmpt381_a4.View;
 import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
 
+import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelReader;
@@ -301,16 +302,18 @@ public class StarView extends StackPane implements Subscriber
         int px, py;
         px = 0;
         py = 0;
+        Point2D p;
 
         for (Star s : this.model.getStars())
         {
-            WritableImage buffer = buffers.get(s);
-            PixelReader reader = readers.get(s);
+            WritableImage buffer = this.buffers.get(s);
+            PixelReader reader = this.readers.get(s);
 
             if (buffer != null && reader != null)
             {
-                px = (int) (x - s.getX());
-                py = (int) (y - s.getY());
+                p = this.iModel.starLocal(s, x, y);
+                px = (int) p.getX();
+                py = (int) p.getY();
             }
                // if x and y inside bitmap (rectangle) boundary
                if (px >= 0 && px < buffer.getWidth() &&
