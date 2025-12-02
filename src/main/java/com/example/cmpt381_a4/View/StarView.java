@@ -276,10 +276,10 @@ public class StarView extends StackPane implements Subscriber
         offscreenGC.rotate(s.getAngle());
         offscreenGC.translate(-cX, -cY);
         offscreenGC.fillPolygon(x_pt, y_pt, 8);
+        offscreenGC.restore();
         offscreen.snapshot(null, buffer);
         this.buffers.put(s, buffer);
         this.readers.put(s, buffer.getPixelReader());
-        offscreenGC.restore();
     }
 
     public void update()
@@ -302,31 +302,29 @@ public class StarView extends StackPane implements Subscriber
         int px, py;
         px = 0;
         py = 0;
-        Point2D p;
 
         for (Star s : this.model.getStars())
         {
-            WritableImage buffer = this.buffers.get(s);
-            PixelReader reader = this.readers.get(s);
+            WritableImage buffer = buffers.get(s);
+            PixelReader reader = readers.get(s);
 
             if (buffer != null && reader != null)
             {
-                p = this.iModel.starLocal(s, x, y);
-                px = (int) p.getX();
-                py = (int) p.getY();
+                px = (int) (x - s.getX());
+                py = (int) (y - s.getY());
             }
-               // if x and y inside bitmap (rectangle) boundary
-               if (px >= 0 && px < buffer.getWidth() &&
-                       py >= 0 && py < buffer.getHeight())
-               {
-                   // if mouse on the white color
-                   if (reader.getColor(px, py).equals(Color.WHITE))
-                   {
-                       return s;
-                   }
-               }
-           }
+            // if x and y inside bitmap (rectangle) boundary
+            if (px >= 0 && px < buffer.getWidth() &&
+                    py >= 0 && py < buffer.getHeight())
+            {
+                // if mouse on the white color
+                if (reader.getColor(px, py).equals(Color.WHITE))
+                {
+                    return s;
+                }
+            }
+        }
         // mouse not on a star
-       return null;
+        return null;
     }
 }
