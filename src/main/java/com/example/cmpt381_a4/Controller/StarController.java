@@ -73,7 +73,6 @@ public class StarController
                         double cY = s.getCenterY();
                         this.initAngle = s.getAngle();
                         this.prevAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
-                        this.iModel.notifySubscribers();
                     }
                     else
                     {
@@ -123,10 +122,10 @@ public class StarController
             case RESIZING ->
             {
 
-                Point2D p = this.iModel.starLocal(this.iModel.getSelected(), e.getX(), e.getY());
                 Star s = this.iModel.getSelected();
-                // use canvas coordinate for resize, canvasPoint+starLocalPoint
-                this.model.resize(s,s.getLeft()+p.getX(), s.getTop() + p.getY());
+                Point2D p = this.iModel.starLocal(this.iModel.getSelected(), e.getX(), e.getY());
+                this.model.resize(s, p.getX(), p.getY());
+
             }
             case DRAGGING ->
             {
@@ -135,15 +134,13 @@ public class StarController
             case ROTATING ->
             {
                 Star s = this.iModel.getSelected();
-                if (s != null)
-                {
-                    double cX  = s.getCenterX();
-                    double cY = s.getCenterY();
-                    double currAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
-                    double deltaAngle = currAngle - this.prevAngle;
 
-                    s.setAngle(this.initAngle + deltaAngle);
-                }
+                double cX  = s.getCenterX();
+                double cY = s.getCenterY();
+                double currAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
+                double deltaAngle = currAngle - this.prevAngle;
+
+                this.model.setAngle(s, this.initAngle + deltaAngle);
 
             }
         }

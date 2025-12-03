@@ -74,5 +74,12 @@ public class StarModel
         this.subs.notifySubscribers();
     }
 
+    public void setAngle(Star s, double a)
+    {
+        s.setAngle(a);
+        this.subs.notifySubscribers();
+
+    }
+
 
 }
