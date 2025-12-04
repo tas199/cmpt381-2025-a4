@@ -10,6 +10,7 @@ package com.example.cmpt381_a4.View;
 import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
 
+import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelReader;
@@ -257,14 +258,8 @@ public class StarView extends StackPane implements Subscriber
         // joint point b/w bottom
         x_pt[7] = cX - w/8;
         y_pt[7] = cY + h/8;
-
-        // center rotation, follow the green star
-        offscreenGC.save();
-        offscreenGC.translate(cX, cY);
-        offscreenGC.rotate(s.getAngle());
-        offscreenGC.translate(-cX, -cY);
         offscreenGC.fillPolygon(x_pt, y_pt, 8);
-        offscreenGC.restore();
+
         offscreen.snapshot(null, buffer);
         this.buffers.put(s, buffer);
         this.readers.put(s, buffer.getPixelReader());
@@ -288,6 +283,7 @@ public class StarView extends StackPane implements Subscriber
     public Star whichStar(double x, double y)
     {
         int px, py;
+        Point2D p;
         px = 0;
         py = 0;
 
@@ -298,8 +294,9 @@ public class StarView extends StackPane implements Subscriber
 
             if (buffer != null && reader != null)
             {
-                px = (int) (x - s.getX());
-                py = (int) (y - s.getY());
+                p = this.iModel.starLocal(s, x, y);
+                px = (int) p.getX();
+                py = (int) p.getY();
             }
             // if x and y inside bitmap (rectangle) boundary
             if (px >= 0 && px < buffer.getWidth() &&
