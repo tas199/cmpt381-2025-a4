@@ -204,8 +204,8 @@ public class StarView extends StackPane implements Subscriber
         double w, h;
         WritableImage wi;
 
-        w = Math.max(s.getWidth(), 1);
-        h = Math.max(s.getHeight(), 1);
+        w = Math.max(s.getWidth(), 15);
+        h = Math.max(s.getHeight(), 15);
 
         wi = this.buffers.get(s);
 
@@ -220,18 +220,17 @@ public class StarView extends StackPane implements Subscriber
         double[] x_pt, y_pt ;
 
         // center
-        cX = 0 + w/2;
-        cY = 0 + h/2;
+        cX = 0;
+        cY = 0;
 
         Canvas offscreen = new Canvas(w, h);
         GraphicsContext offscreenGC = offscreen.getGraphicsContext2D();
-        WritableImage buffer = new WritableImage((int) w,  (int) h);
 
+        WritableImage buffer = new WritableImage((int) w,  (int) h);
         offscreenGC.setFill(Color.BLACK);
         offscreenGC.fillRect(0, 0, w, h);
 
         // 4 points star shape
-        offscreenGC.setFill(Color.WHITE);
         x_pt = new double[8];
         y_pt = new double[8];
         // left point
@@ -258,9 +257,11 @@ public class StarView extends StackPane implements Subscriber
         // joint point b/w bottom
         x_pt[7] = cX - w/8;
         y_pt[7] = cY + h/8;
+        offscreenGC.setFill(Color.WHITE);
+        offscreenGC.translate(w/2, h/2);
         offscreenGC.fillPolygon(x_pt, y_pt, 8);
-
         offscreen.snapshot(null, buffer);
+
         this.buffers.put(s, buffer);
         this.readers.put(s, buffer.getPixelReader());
     }
@@ -295,8 +296,9 @@ public class StarView extends StackPane implements Subscriber
             if (buffer != null && reader != null)
             {
                 p = this.iModel.starLocal(s, x, y);
-                px = (int) p.getX();
-                py = (int) p.getY();
+                // match with write able image
+                px = (int) (p.getX() + s.getWidth()/2);
+                py = (int) (p.getY() + s.getHeight()/2);
             }
             // if x and y inside bitmap (rectangle) boundary
             if (px >= 0 && px < buffer.getWidth() &&

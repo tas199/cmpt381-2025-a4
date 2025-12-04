@@ -96,21 +96,23 @@ public class Star
         this.right = x2;
     }
 
-    public void resize(double x2, double y2)
+    public void resize(double w, double h)
     {
+        // minimum size
         double min;
-        double w, h;
+        double newW, newH;
         double cX, cY;
 
         min = 15;
-        w = Math.max(x2, min);
-        h = Math.max(y2, min);
+        newW = Math.max(w, min);
+        newH = Math.max(h, min);
         cX = getCenterX();
         cY = getCenterY();
-        this.left = cX - w/2;
-        this.right = cX + w/2;
-        this.top = cY - h/2;
-        this.bottom = cY + h/2;
+
+        this.left = cX - newW/2;
+        this.right = cX + newW/2;
+        this.top = cY - newH/2;
+        this.bottom = cY + newH/2;
     }
 
     public double getWidth()

@@ -51,14 +51,15 @@ public class InteractionModel
         r = new Rotate(-s.getAngle(), s.getCenterX(), s.getCenterY());
         p = r.transform(x, y);
 
-        tX = p.getX() - s.getLeft();
-        tY = p.getY() - s.getTop();
+        tX = p.getX() - s.getCenterX();
+        tY = p.getY() - s.getCenterY();
 
         return new Point2D(tX, tY);
     }
 
     public boolean isOnResizeButton(double x, double y)
     {
+
         if (this.selected == null)
         {
             return false;
@@ -70,10 +71,10 @@ public class InteractionModel
         Point2D p;
 
         buttonSize = 12;
-        inT = this.selected.getHeight() - buttonSize / 2;
-        inB = this.selected.getHeight() + buttonSize / 2;
-        inL = this.selected.getWidth() - buttonSize / 2;
-        inR = this.selected.getWidth() + buttonSize / 2;
+        inT = this.selected.getHeight()/2 - buttonSize / 2;
+        inB = this.selected.getHeight()/2 + buttonSize / 2;
+        inL = this.selected.getWidth()/2 - buttonSize / 2;
+        inR = this.selected.getWidth()/2 + buttonSize / 2;
 
         p =  starLocal(this.selected, x, y);
         rX = p.getX();
@@ -98,8 +99,8 @@ public class InteractionModel
         Point2D p;
 
         buttonSize = 12;
-        atX = this.selected.getWidth() / 2;
-        atY = -30;
+        atX = 0;
+        atY = -this.selected.getHeight()/2 - 30;
 
         inT = atY - buttonSize / 2;
         inB = atY + buttonSize / 2;
@@ -117,6 +118,11 @@ public class InteractionModel
     public void notifySubscribers()
     {
         this.subs.notifySubscribers();
+    }
+
+    public void addSubscriber(Subscriber s)
+    {
+        this.subs.addSubscriber(s);
     }
 
 }

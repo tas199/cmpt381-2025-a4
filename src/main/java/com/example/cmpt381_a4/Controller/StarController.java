@@ -121,10 +121,11 @@ public class StarController
             }
             case RESIZING ->
             {
-
                 Star s = this.iModel.getSelected();
                 Point2D p = this.iModel.starLocal(this.iModel.getSelected(), e.getX(), e.getY());
-                this.model.resize(s, p.getX(), p.getY());
+                double w = p.getX()*2;
+                double h = p.getY()*2;
+                this.model.resize(s, w, h);
 
             }
             case DRAGGING ->
