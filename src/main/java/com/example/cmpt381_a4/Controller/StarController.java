@@ -22,10 +22,11 @@ public class StarController
 
     private StarView view;
 
+    private Star selectedRef;
+    boolean isOnhandle;
+
     private double prevX, prevY;
     private double dX, dY;
-
-    private double initAngle;
     private double prevAngle;
 
     private enum InteractionState
@@ -51,49 +52,73 @@ public class StarController
 
     public void handleMousePressed(MouseEvent e)
     {
+        double x, y;
         this.prevX = e.getX();
         this.prevY = e.getY();
+        x = e.getX();
+        y = e.getY();
 
         switch (this.state)
         {
-
             case READY ->
             {
-                if (e.getButton() == MouseButton.PRIMARY)
+                // clear when right click
+                if (e.getButton() == MouseButton.SECONDARY)
                 {
-                    if (this.iModel.isOnResizeButton(e.getX(), e.getY()))
+                    this.iModel.clearSelection();
+                    this.selectedRef = null;
+                    this.isOnhandle = false;
+                    this.state = InteractionState.READY;
+                }
+                else
+                {
+                    Star ws = this.view.whichStar(x, y);
+                    this.isOnhandle = false;
+                    if (!this.iModel.isSelectionEmpty())
                     {
-                        this.state = InteractionState.RESIZING;
+                        if (ws != null && this.iModel.getSelection().contains(ws))
+                        {
+                            this.isOnhandle = true;
+                            this.state = InteractionState.DRAGGING;
+                        }
+                        else
+                        {
+                            Star sResize = this.iModel.getResizeHandleStar(x, y);
+                            Star sRotate = this.iModel.getRotateHandleStar(x, y);
+
+                            if (sResize != null)
+                            {
+                                this.selectedRef = sResize;
+                                this.isOnhandle = true;
+                                this.state = InteractionState.RESIZING;
+                            }
+                            else if (sRotate != null)
+                            {
+                                this.selectedRef = sRotate;
+
+                                double cX = sRotate.getCenterX();
+                                double cY = sRotate.getCenterY();
+
+                                this.prevAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
+
+                                this.isOnhandle = true;
+                                this.state = InteractionState.ROTATING;
+                            }
+                        }
                     }
-                    else if (this.iModel.isOnRotateButton(e.getX(), e.getY()))
+                    if (!isOnhandle)
                     {
-                        this.state = InteractionState.ROTATING;
-                        Star s = this.iModel.getSelected();
-                        double cX = s.getCenterX();
-                        double cY = s.getCenterY();
-                        this.initAngle = s.getAngle();
-                        this.prevAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
-                    }
-                    else
-                    {
-                        Star s = this.view.whichStar(e.getX(), e.getY());
-                        if (s == null)
+                        controlHandle_helper(e,ws);
+
+                        if (this.iModel.isSelectionEmpty())
                         {
                             this.state = InteractionState.CREATED;
                         }
                         else
                         {
-                            this.iModel.setSelected(s);
                             this.state = InteractionState.DRAGGING;
                         }
-
                     }
-
-                }
-                // right mouse click to unselected
-                else if (e.getButton() == MouseButton.SECONDARY)
-                {
-                    this.iModel.clearSelected();
                 }
             }
         }
@@ -101,48 +126,57 @@ public class StarController
 
     public void handleMouseDragged(MouseEvent e)
     {
-        this.dX = e.getX() - this.prevX;
-        this.dY = e.getY() - this.prevY;
-        this.prevX = e.getX();
-        this.prevY = e.getY();
+        double x = e.getX();
+        double y = e.getY();
+        this.dX = x - this.prevX;
+        this.dY = y - this.prevY;
+        this.prevX = x;
+        this.prevY = y;
+
 
         switch (this.state)
         {
             case CREATED ->
             {
-                Star s = this.model.createStar(e.getX(), e.getY());
+                Star s = this.model.createStar(x, y);
                 this.model.addStar(s);
-                this.iModel.setSelected(s);
+                this.iModel.setSelection(s);
                 this.state = InteractionState.RESIZING_FOR_CREATE;
             }
             case RESIZING_FOR_CREATE ->
             {
-                this.model.resizeForCreate(this.iModel.getSelected(), e.getX(), e.getY());
+                this.model.resizeForCreate(this.iModel.getSelected(), x, y);
             }
             case RESIZING ->
             {
-                Star s = this.iModel.getSelected();
-                Point2D p = this.iModel.starLocal(this.iModel.getSelected(), e.getX(), e.getY());
+                Point2D p = this.iModel.unrotatedStar(this.selectedRef, x, y);
                 double w = p.getX()*2;
                 double h = p.getY()*2;
-                this.model.resize(s, w, h);
-
+                for (Star s : this.iModel.getSelection())
+                {
+                    this.model.resize(s, w, h);
+                }
             }
             case DRAGGING ->
             {
-                this.model.move(iModel.getSelected(), this.dX, this.dY);
+                for (Star s : this.iModel.getSelection())
+                {
+                    this.model.move(s, this.dX, this.dY);
+                }
             }
             case ROTATING ->
             {
-                Star s = this.iModel.getSelected();
+                double cX  = this.selectedRef.getCenterX();
+                double cY = this.selectedRef.getCenterY();
 
-                double cX  = s.getCenterX();
-                double cY = s.getCenterY();
-                double currAngle = Math.toDegrees(Math.atan2(e.getY()-cY, e.getX()-cX));
+                double currAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
                 double deltaAngle = currAngle - this.prevAngle;
 
-                this.model.setAngle(s, this.initAngle + deltaAngle);
-
+                for (Star s : this.iModel.getSelection())
+                {
+                    this.model.setAngle(s, s.getAngle() + deltaAngle);
+                }
+                this.prevAngle = currAngle;
             }
         }
 
@@ -154,17 +188,20 @@ public class StarController
         {
             case CREATED ->
             {
-                this.iModel.clearSelected();
+                this.iModel.clearSelection();
             }
             case RESIZING_FOR_CREATE ->
             {
-                if (!iModel.getSelected().isDragRightBottom())
+                Star s = this.iModel.getSelected();
+                if (!s.isDragRightBottom())
                 {
-                    this.model.removeStar(iModel.getSelected());
-                    this.iModel.clearSelected();
+                    this.model.removeStar(s);
+                    this.iModel.clearSelection();
                 }
             }
         }
+        this.selectedRef = null;
+        this.isOnhandle = false;
         this.state = InteractionState.READY;
 
     }
@@ -173,12 +210,33 @@ public class StarController
     {
         if (e.getCode() == KeyCode.DELETE ||  e.getCode() == KeyCode.BACK_SPACE)
         {
-            if (this.iModel.getSelected() != null)
+            for (Star s : this.iModel.getSelection())
             {
-                this.model.removeStar(this.iModel.getSelected());
-                this.iModel.clearSelected();
+                this.model.removeStar(s);
             }
+            this.iModel.clearSelection();
         }
     }
 
+    private void controlHandle_helper(MouseEvent e, Star s)
+    {
+        if (s != null)
+        {
+            if (e.isControlDown())
+            {
+                this.iModel.selectionControlButton(s);
+            }
+            else
+            {
+                this.iModel.setSelection(s);
+            }
+        }
+        else
+        {
+            if (!e.isControlDown())
+            {
+                this.iModel.clearSelection();
+            }
+        }
+    }
 }

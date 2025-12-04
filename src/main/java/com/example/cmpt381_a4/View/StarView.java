@@ -84,7 +84,7 @@ public class StarView extends StackPane implements Subscriber
 
         drawStar(gc, s);
         drawOuterOval(gc, s);
-        if (s == iModel.getSelected())
+        if (this.iModel.getSelection().contains(s))
         {
             drawOuterOvalSelected(this.gc, s);
         }
@@ -295,7 +295,7 @@ public class StarView extends StackPane implements Subscriber
 
             if (buffer != null && reader != null)
             {
-                p = this.iModel.starLocal(s, x, y);
+                p = this.iModel.unrotatedStar(s, x, y);
                 // match with write able image
                 px = (int) (p.getX() + s.getWidth()/2);
                 py = (int) (p.getY() + s.getHeight()/2);

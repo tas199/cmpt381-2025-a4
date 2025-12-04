@@ -10,109 +10,164 @@ package com.example.cmpt381_a4.Model;
 import javafx.geometry.Point2D;
 import javafx.scene.transform.Rotate;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class InteractionModel
 {
     /**/
-    private Star selected;
+    private List<Star> selection;
     private PSManager subs;
 
     public InteractionModel()
     {
-        this.selected = null;
         this.subs = new PSManager();
+        selection = new ArrayList<>();
     }
 
     /* getter, setter, etc.*/
+    public void setSelection(Star s)
+    {
+        this.selection.clear();
+        this.selection.add(s);
+        this.subs.notifySubscribers();
+    }
+
+    public void setSelection(List<Star> ls)
+    {
+        this.selection.clear();
+        this.selection.addAll(ls);
+        this.subs.notifySubscribers();
+    }
+
+    public List<Star> getSelection()
+    {
+        return this.selection;
+    }
 
     public Star getSelected()
     {
-        return this.selected;
+        if (this.selection.isEmpty())
+        {
+            return null;
+        }
+        return this.selection.getFirst();
     }
 
-    public void setSelected(Star selected)
+    public boolean isSelected(Star s)
     {
-        this.selected = selected;
+        return this.selection.contains(s);
+    }
+
+    public void selectionControlButton(Star s)
+    {
+        if (selection.contains(s))
+        {
+            this.selection.remove(s);
+        }
+        else
+        {
+            this.selection.add(s);
+        }
         this.subs.notifySubscribers();
     }
 
-    public void clearSelected()
+    public void clearSelection()
     {
-        this.selected = null;
+        this.selection.clear();
         this.subs.notifySubscribers();
     }
 
-    public Point2D starLocal(Star s, double x, double y)
+
+    public boolean isSelectionEmpty()
+    {
+        return this.selection.isEmpty();
+    }
+
+
+    public Point2D unrotatedStar(Star s, double x, double y)
     {
         Rotate r;
-        Point2D p;
-        // transform
-        Double tX, tY;
+        Point2D p, u;
+        // unrotated x y
+        double uX, uY;
 
+        // get unrotated point
         r = new Rotate(-s.getAngle(), s.getCenterX(), s.getCenterY());
         p = r.transform(x, y);
 
-        tX = p.getX() - s.getCenterX();
-        tY = p.getY() - s.getCenterY();
+        // world to local coordinate transform
+        // easier for position applying
+        uX = p.getX() - s.getCenterX();
+        uY = p.getY() - s.getCenterY();
+        u = new Point2D(uX, uY);
 
-        return new Point2D(tX, tY);
+        return u;
     }
 
-    public boolean isOnResizeButton(double x, double y)
+    public Star getResizeHandleStar(double x, double y)
     {
-
-        if (this.selected == null)
-        {
-            return false;
-        }
-
-        double buttonSize;
+        double handleSize;
         double inT, inB, inL, inR;
-        double rX, rY;
-        Point2D p;
+        double w, h;
+        double uX, uY;
+        Point2D u;
 
-        buttonSize = 12;
-        inT = this.selected.getHeight()/2 - buttonSize / 2;
-        inB = this.selected.getHeight()/2 + buttonSize / 2;
-        inL = this.selected.getWidth()/2 - buttonSize / 2;
-        inR = this.selected.getWidth()/2 + buttonSize / 2;
+        handleSize = 12;
+        for (Star s: this.selection)
+        {
+            u = unrotatedStar(s, x, y);
+            uX = u.getX();
+            uY = u.getY();
 
-        p =  starLocal(this.selected, x, y);
-        rX = p.getX();
-        rY = p.getY();
+            w = s.getWidth();
+            h = s.getHeight();
 
-        return (rX >= inL && rX <= inR &&
-                rY >= inT && rY <= inB);
+            inT = h/2 - handleSize/2;
+            inB = h/2 + handleSize/2;
+            inL = w/2 - handleSize/2;
+            inR = w/2 + handleSize/2;
+
+            if (uX >= inL && uX <= inR &&
+                    uY >= inT && uY <= inB)
+            {
+                return s;
+            }
+
+        }
+        return null;
     }
 
-    public boolean isOnRotateButton(double x, double y)
+    public Star getRotateHandleStar(double x, double y)
     {
-
-        if (this.selected == null)
-        {
-            return false;
-        }
-
-        double buttonSize;
+        double handleSize;
         double atX, atY;
+        double h;
         double inT, inB, inL, inR;
-        double rX, rY;
-        Point2D p;
+        double uX, uY;
+        Point2D u;
 
-        buttonSize = 12;
-        atX = 0;
-        atY = -this.selected.getHeight()/2 - 30;
+        handleSize = 12;
+        for (Star s: this.selection) {
+            u = unrotatedStar(s, x, y);
+            uX = u.getX();
+            uY = u.getY();
 
-        inT = atY - buttonSize / 2;
-        inB = atY + buttonSize / 2;
-        inL = atX - buttonSize / 2;
-        inR = atX + buttonSize / 2;
+            h = s.getHeight();
+            atX = 0;
+            atY = -h/2 -30;
 
-        p =  starLocal(this.selected, x, y);
-        rX = p.getX();
-        rY = p.getY();
+            inT = atY - handleSize/2;
+            inB = atY + handleSize/2;
+            inL = atX - handleSize/2;
+            inR = atX + handleSize/2;
 
-        return (rX >= inL && rX <= inR &&
-                rY >= inT && rY <= inB);
+            if (uX >= inL && uX <= inR &&
+                    uY >= inT && uY <= inB) {
+                return s;
+            }
+        }
+        return null;
     }
 
     public void notifySubscribers()
