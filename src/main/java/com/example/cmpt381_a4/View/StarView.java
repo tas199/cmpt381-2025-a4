@@ -10,7 +10,6 @@ package com.example.cmpt381_a4.View;
 import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
 
-import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelReader;
@@ -46,30 +45,9 @@ public class StarView extends StackPane implements Subscriber
 
     public void setupEvents(StarController controller)
     {
-        setOnMousePressed(e ->
-        {
-            requestFocus();
-            controller.handleMousePressed(e);
-            draw();
-
-        });
-        setOnMouseDragged(e ->
-        {
-            controller.handleMouseDragged(e);
-            draw();
-
-        });;
-        setOnMouseReleased(e ->
-        {
-            controller.handleMouseReleased(e);
-            draw();
-
-        });;
-        setOnKeyPressed(e ->
-        {
-            controller.handleKeyPressed(e);
-        });
-
+        setOnMousePressed(controller::handleMousePressed);
+        setOnMouseDragged(controller::handleMouseDragged);
+        setOnMouseReleased(controller::handleMouseReleased);
     }
 
     private void draw()
@@ -109,7 +87,6 @@ public class StarView extends StackPane implements Subscriber
         {
             drawOuterOvalSelected(this.gc, s);
         }
-
 
         gc.restore();
     }
@@ -224,11 +201,22 @@ public class StarView extends StackPane implements Subscriber
     public void offScreenBitmap(Star s)
     {
         double w, h;
-        double cX, cY;
-        double[] x_pt, y_pt ;
+        WritableImage wi;
 
         w = Math.max(s.getWidth(), 1);
         h = Math.max(s.getHeight(), 1);
+
+        wi = this.buffers.get(s);
+
+        if (wi == null || wi.getWidth() != w || wi.getHeight() != h )
+        {
+            offScreenBitmapHelper(s, w, h);
+        }
+    }
+    private void offScreenBitmapHelper(Star s, double w, double h)
+    {
+        double cX, cY;
+        double[] x_pt, y_pt ;
 
         // center
         cX = 0 + w/2;

@@ -27,9 +27,18 @@ public class MainUI extends Pane
         controller.setModel(model);
         controller.setIModel(iModel);
         controller.setView(view);
+
         model.addSubscriber(view);
+        iModel.addSubscriber(view);
 
         this.getChildren().add(view);
+
+        this.sceneProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                newValue.setOnKeyPressed(controller::handleKeyPressed);
+            }
+        });
+
     }
 
 }
