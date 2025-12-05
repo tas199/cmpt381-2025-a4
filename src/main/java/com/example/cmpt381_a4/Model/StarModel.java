@@ -81,5 +81,28 @@ public class StarModel
 
     }
 
+    public boolean contains(double x, double y)
+    {
+        for (Star s : this.stars)
+        {
+            if (s.contains(x, y))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    public Star whichStar(double x, double y)
+    {
+        for (Star s : this.stars)
+        {
+            if (s.contains(x, y))
+            {
+                return s;
+            }
+        }
+        return null;
+    }
+
 
 }

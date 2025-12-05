@@ -7,14 +7,29 @@ Course: CMPT381-01 T05
 
 package com.example.cmpt381_a4.Model;
 
-public class Star
+import javafx.geometry.Point2D;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
+import javafx.scene.transform.Rotate;
+
+import java.util.List;
+
+public class Star implements Groupable
 {
     /* star's size*/
     private double x, y;
 
     private double top, bottom, left, right;
 
+    private double prevWidth,  prevHeight;
+
     private double angle;
+
+    private WritableImage buffer;
+    private PixelReader reader;
 
     /* class's constructor*/
     public Star(double x, double y)
@@ -139,6 +154,135 @@ public class Star
     {
         return (this.right > this.left+5) && (this.bottom > this.top+5);
     }
+
+    @Override
+    public boolean isGroup()
+    {
+        return true;
+    }
+
+    @Override
+    public List<Groupable> getChildren()
+    {
+        return null;
+    }
+
+    public Point2D unrotatedStar(double x, double y)
+    {
+        Rotate r;
+        Point2D p, u;
+        // unrotated x y
+        double uX, uY;
+
+        // get unrotated point
+        r = new Rotate(-this.angle, getCenterX(), getCenterY());
+        p = r.transform(x, y);
+
+        // world to local coordinate transform
+        // easier for position applying
+        uX = p.getX() - getCenterX();
+        uY = p.getY() - getCenterY();
+        u = new Point2D(uX, uY);
+
+        return u;
+    }
+
+    public void offScreenBitmap()
+    {
+        double w, h;
+
+        w = Math.max(getWidth(), 15);
+        h = Math.max(getHeight(), 15);
+
+        if (this.buffer == null || this.prevWidth != w || this.prevHeight != h )
+        {
+            offScreenBitmapHelper(w, h);
+        }
+
+        this.prevWidth = w;
+        this.prevHeight = h;
+    }
+
+    private void offScreenBitmapHelper(double w, double h)
+    {
+        double cX, cY;
+        double[] x_pt, y_pt ;
+
+        // center
+        cX = 0;
+        cY = 0;
+
+        Canvas offscreen = new Canvas(w, h);
+        GraphicsContext offscreenGC = offscreen.getGraphicsContext2D();
+
+        this.buffer = new WritableImage((int) w,  (int) h);
+        offscreenGC.setFill(Color.BLACK);
+        offscreenGC.fillRect(0, 0, w, h);
+
+        // 4 points star shape
+        x_pt = new double[8];
+        y_pt = new double[8];
+        // left point
+        x_pt[0] = cX - w/2;
+        y_pt[0] = cY + 0;
+        // joint b/w left&top
+        x_pt[1] = cX - w/8;
+        y_pt[1] = cY - h/8;
+        // top point
+        x_pt[2] = cX + 0;
+        y_pt[2] = cY - h/2;
+        // joint b/w top&right
+        x_pt[3] = cX + w/8;
+        y_pt[3] = cY - h/8;
+        // right point
+        x_pt[4] = cX + w/2;
+        y_pt[4] = cY - 0;
+        // joint point b/w right&bottom
+        x_pt[5] = cX + w/8;
+        y_pt[5] = cY + h/8;
+        // bottom
+        x_pt[6] = cX + 0;
+        y_pt[6] = cY + h/2;
+        // joint point b/w bottom
+        x_pt[7] = cX - w/8;
+        y_pt[7] = cY + h/8;
+        offscreenGC.setFill(Color.WHITE);
+        offscreenGC.translate(w/2, h/2);
+        offscreenGC.fillPolygon(x_pt, y_pt, 8);
+
+        offscreen.snapshot(null, this.buffer);
+        this.reader = this.buffer.getPixelReader();
+    }
+
+    public boolean contains(double x, double y)
+    {
+        int px, py;
+        Point2D p;
+
+        if (this.buffer == null || this.reader == null)
+        {
+            offScreenBitmap();
+        }
+
+        if (this.buffer != null && this.reader != null)
+        {
+            p = unrotatedStar(x, y);
+            // match with write able image
+            px = (int) (p.getX() + getWidth()/2);
+            py = (int) (p.getY() + getHeight()/2);
+
+            // if x and y inside bitmap (rectangle) boundary
+            if (px >= 0 && px < this.buffer.getWidth() &&
+                    py >= 0 && py < this.buffer.getHeight())
+            {
+                return (reader.getColor(px, py).equals(Color.WHITE));
+            }
+        }
+
+        return false;
+    }
+
+
 
 
 

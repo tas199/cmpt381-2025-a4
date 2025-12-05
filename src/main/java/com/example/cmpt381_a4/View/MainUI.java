@@ -26,7 +26,6 @@ public class MainUI extends Pane
         view.setIModel(iModel);
         controller.setModel(model);
         controller.setIModel(iModel);
-        controller.setView(view);
 
         model.addSubscriber(view);
         iModel.addSubscriber(view);

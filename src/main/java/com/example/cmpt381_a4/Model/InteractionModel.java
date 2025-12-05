@@ -51,7 +51,7 @@ public class InteractionModel
         {
             return null;
         }
-        return this.selection.getFirst();
+        return this.selection.get(0);
     }
 
     public boolean isSelected(Star s)

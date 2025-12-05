@@ -29,8 +29,8 @@ public class StarView extends StackPane implements Subscriber
     private StarModel model;
     private InteractionModel iModel;
 
-    private Map<Star, WritableImage> buffers = new HashMap<>();
-    private Map<Star, PixelReader> readers = new HashMap<>();
+    //private Map<Star, WritableImage> buffers = new HashMap<>();
+    //private Map<Star, PixelReader> readers = new HashMap<>();
     public StarView()
     {
         this.myCanvas = new Canvas(1500, 900);
@@ -49,18 +49,18 @@ public class StarView extends StackPane implements Subscriber
         setOnMousePressed(controller::handleMousePressed);
         setOnMouseDragged(controller::handleMouseDragged);
         setOnMouseReleased(controller::handleMouseReleased);
+        setOnMouseClicked(controller::handleMouseClicked);
     }
 
     private void draw()
     {
         this.gc.clearRect(0, 0, this.myCanvas.getWidth(), this.myCanvas.getHeight());
-        this.buffers.clear();
-        this.readers.clear();
 
         for (Star s : this.model.getStars())
         {
             draw_helper(this.gc, s);
-            offScreenBitmap(s);
+            s.offScreenBitmap();
+
         }
     }
 
@@ -199,73 +199,6 @@ public class StarView extends StackPane implements Subscriber
         gc.strokeOval(cX-5, top-35, 10, 10);
     }
 
-    public void offScreenBitmap(Star s)
-    {
-        double w, h;
-        WritableImage wi;
-
-        w = Math.max(s.getWidth(), 15);
-        h = Math.max(s.getHeight(), 15);
-
-        wi = this.buffers.get(s);
-
-        if (wi == null || wi.getWidth() != w || wi.getHeight() != h )
-        {
-            offScreenBitmapHelper(s, w, h);
-        }
-    }
-    private void offScreenBitmapHelper(Star s, double w, double h)
-    {
-        double cX, cY;
-        double[] x_pt, y_pt ;
-
-        // center
-        cX = 0;
-        cY = 0;
-
-        Canvas offscreen = new Canvas(w, h);
-        GraphicsContext offscreenGC = offscreen.getGraphicsContext2D();
-
-        WritableImage buffer = new WritableImage((int) w,  (int) h);
-        offscreenGC.setFill(Color.BLACK);
-        offscreenGC.fillRect(0, 0, w, h);
-
-        // 4 points star shape
-        x_pt = new double[8];
-        y_pt = new double[8];
-        // left point
-        x_pt[0] = cX - w/2;
-        y_pt[0] = cY + 0;
-        // joint b/w left&top
-        x_pt[1] = cX - w/8;
-        y_pt[1] = cY - h/8;
-        // top point
-        x_pt[2] = cX + 0;
-        y_pt[2] = cY - h/2;
-        // joint b/w top&right
-        x_pt[3] = cX + w/8;
-        y_pt[3] = cY - h/8;
-        // right point
-        x_pt[4] = cX + w/2;
-        y_pt[4] = cY - 0;
-        // joint point b/w right&bottom
-        x_pt[5] = cX + w/8;
-        y_pt[5] = cY + h/8;
-        // bottom
-        x_pt[6] = cX + 0;
-        y_pt[6] = cY + h/2;
-        // joint point b/w bottom
-        x_pt[7] = cX - w/8;
-        y_pt[7] = cY + h/8;
-        offscreenGC.setFill(Color.WHITE);
-        offscreenGC.translate(w/2, h/2);
-        offscreenGC.fillPolygon(x_pt, y_pt, 8);
-        offscreen.snapshot(null, buffer);
-
-        this.buffers.put(s, buffer);
-        this.readers.put(s, buffer.getPixelReader());
-    }
-
     public void update()
     {
         draw();
@@ -281,37 +214,4 @@ public class StarView extends StackPane implements Subscriber
         this.iModel = iModel;
     }
 
-    public Star whichStar(double x, double y)
-    {
-        int px, py;
-        Point2D p;
-        px = 0;
-        py = 0;
-
-        for (Star s : this.model.getStars())
-        {
-            WritableImage buffer = buffers.get(s);
-            PixelReader reader = readers.get(s);
-
-            if (buffer != null && reader != null)
-            {
-                p = this.iModel.unrotatedStar(s, x, y);
-                // match with write able image
-                px = (int) (p.getX() + s.getWidth()/2);
-                py = (int) (p.getY() + s.getHeight()/2);
-            }
-            // if x and y inside bitmap (rectangle) boundary
-            if (px >= 0 && px < buffer.getWidth() &&
-                    py >= 0 && py < buffer.getHeight())
-            {
-                // if mouse on the white color
-                if (reader.getColor(px, py).equals(Color.WHITE))
-                {
-                    return s;
-                }
-            }
-        }
-        // mouse not on a star
-        return null;
-    }
 }
