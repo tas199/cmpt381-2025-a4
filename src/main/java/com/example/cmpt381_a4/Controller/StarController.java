@@ -20,11 +20,7 @@ public class StarController
     private StarModel model;
     private InteractionModel iModel;
 
-    private StarView view;
-
     private Star selectedRef;
-    boolean isOnhandle;
-
     private double prevX, prevY;
     private double dX, dY;
     private double prevAngle;
@@ -45,10 +41,6 @@ public class StarController
         this.iModel = im;
     }
 
-    public void setView(StarView v)
-    {
-        this.view = v;
-    }
 
     public void handleMousePressed(MouseEvent e)
     {
@@ -61,53 +53,52 @@ public class StarController
         {
             case READY ->
             {
-                // clear when right click
-                    Star ws = this.view.whichStar(x, y);
-                    this.isOnhandle = false;
-                    if (!this.iModel.isSelectionEmpty())
+                Star sResize = this.iModel.getResizeHandleStar(x, y);
+                if (sResize != null)
+                {
+                    this.selectedRef = sResize;
+                    this.state = InteractionState.RESIZING;
+                    return;
+                }
+
+                Star sRotate = this.iModel.getRotateHandleStar(x, y);
+                if (sRotate != null)
+                {
+                    this.selectedRef = sRotate;
+
+                    double cX = sRotate.getCenterX();
+                    double cY = sRotate.getCenterY();
+                    this.prevAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
+
+                    this.state = InteractionState.ROTATING;
+                    return;
+                }
+
+                Star ws = this.model.whichStar(x, y);
+                if (ws != null)
+                {
+                    if (e.isControlDown())
                     {
-                        if (ws != null && this.iModel.getSelection().contains(ws))
+                        System.out.println("CONTROL");
+                        this.iModel.selectionControlButton(ws);
+                    }
+                    else
+                    {
+                        if (!this.iModel.isSelected(ws))
                         {
-                            this.isOnhandle = true;
-                            this.state = InteractionState.DRAGGING;
-                        }
-                        else
-                        {
-                            Star sResize = this.iModel.getResizeHandleStar(x, y);
-                            Star sRotate = this.iModel.getRotateHandleStar(x, y);
-
-                            if (sResize != null)
-                            {
-                                this.selectedRef = sResize;
-                                this.isOnhandle = true;
-                                this.state = InteractionState.RESIZING;
-                            }
-                            else if (sRotate != null)
-                            {
-                                this.selectedRef = sRotate;
-
-                                double cX = sRotate.getCenterX();
-                                double cY = sRotate.getCenterY();
-                                this.prevAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
-
-                                this.isOnhandle = true;
-                                this.state = InteractionState.ROTATING;
-                            }
+                            this.iModel.setSelection(ws);
                         }
                     }
-                    if (!isOnhandle)
-                    {
-                        controlHandleHelper(e,ws);
+                    this.state = InteractionState.DRAGGING;
+                    return;
+                }
 
-                        if (this.iModel.isSelectionEmpty())
-                        {
-                            this.state = InteractionState.CREATED;
-                        }
-                        else
-                        {
-                            this.state = InteractionState.DRAGGING;
-                        }
-                    }
+                if (!e.isControlDown())
+                {
+                    this.iModel.clearSelection();
+                }
+                this.state = InteractionState.CREATED;
+
             }
         }
     }
@@ -189,7 +180,6 @@ public class StarController
             }
         }
         this.selectedRef = null;
-        this.isOnhandle = false;
         this.state = InteractionState.READY;
 
     }
@@ -213,7 +203,6 @@ public class StarController
             System.out.println("RIGHT CLICK");
             this.iModel.clearSelection();
             this.selectedRef = null;
-            this.isOnhandle = false;
             this.state = InteractionState.READY;
         }
 
