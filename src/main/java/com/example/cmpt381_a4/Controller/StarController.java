@@ -52,26 +52,16 @@ public class StarController
 
     public void handleMousePressed(MouseEvent e)
     {
-        double x, y;
         this.prevX = e.getX();
         this.prevY = e.getY();
-        x = e.getX();
-        y = e.getY();
+        double x = e.getX();
+        double y = e.getY();
 
         switch (this.state)
         {
             case READY ->
             {
                 // clear when right click
-                if (e.getButton() == MouseButton.SECONDARY)
-                {
-                    this.iModel.clearSelection();
-                    this.selectedRef = null;
-                    this.isOnhandle = false;
-                    this.state = InteractionState.READY;
-                }
-                else
-                {
                     Star ws = this.view.whichStar(x, y);
                     this.isOnhandle = false;
                     if (!this.iModel.isSelectionEmpty())
@@ -98,7 +88,6 @@ public class StarController
 
                                 double cX = sRotate.getCenterX();
                                 double cY = sRotate.getCenterY();
-
                                 this.prevAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
 
                                 this.isOnhandle = true;
@@ -108,7 +97,7 @@ public class StarController
                     }
                     if (!isOnhandle)
                     {
-                        controlHandle_helper(e,ws);
+                        controlHandleHelper(e,ws);
 
                         if (this.iModel.isSelectionEmpty())
                         {
@@ -119,7 +108,6 @@ public class StarController
                             this.state = InteractionState.DRAGGING;
                         }
                     }
-                }
             }
         }
     }
@@ -218,17 +206,31 @@ public class StarController
         }
     }
 
-    private void controlHandle_helper(MouseEvent e, Star s)
+    public void handleMouseClicked(MouseEvent e)
     {
-        if (s != null)
+        if (e.getButton() == MouseButton.SECONDARY)
+        {
+            System.out.println("RIGHT CLICK");
+            this.iModel.clearSelection();
+            this.selectedRef = null;
+            this.isOnhandle = false;
+            this.state = InteractionState.READY;
+        }
+
+    }
+
+    private void controlHandleHelper(MouseEvent e, Star ws)
+    {
+        if (ws != null)
         {
             if (e.isControlDown())
             {
-                this.iModel.selectionControlButton(s);
+                System.out.println("CONTROL");
+                this.iModel.selectionControlButton(ws);
             }
             else
             {
-                this.iModel.setSelection(s);
+                this.iModel.setSelection(ws);
             }
         }
         else
