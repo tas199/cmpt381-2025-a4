@@ -19,6 +19,8 @@ public class StarEditor extends Application {
         MainUI root = new MainUI();
         Scene s = new Scene(root);
         stage.setScene(s);
+        stage.setTitle("Star Editor");
+        stage.setResizable(false);
         stage.show();
     }
 }

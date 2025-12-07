@@ -16,10 +16,13 @@ import java.util.Stack;
 
 public class InteractionModel
 {
-    /**/
+    /* selected object*/
     private List<Groupable> selection;
+
+    /* publish-subscribe*/
     private PSManager subs;
 
+    /* stack data of undo and redo*/
     Stack<Command> undoStack;
     Stack<Command> redoStack;
 
@@ -31,13 +34,13 @@ public class InteractionModel
         redoStack = new Stack<>();
     }
 
+    /* getter and setter for object selection*/
     public void setSelection(Groupable g)
     {
         this.selection.clear();
         selectionControlButton(g);
         this.subs.notifySubscribers();
     }
-
     public void setSelection(List<Groupable> gL)
     {
         this.selection = gL;
@@ -48,7 +51,6 @@ public class InteractionModel
     {
         return this.selection;
     }
-
     public Groupable getSelected()
     {
         if (this.selection.isEmpty())
@@ -58,13 +60,16 @@ public class InteractionModel
         return this.selection.getFirst();
     }
 
+    /* is the object selected?*/
     public boolean isSelected(Groupable s)
     {
         return this.selection.contains(s);
     }
 
+    /* multi-selection, when control button is down*/
     public void selectionControlButton(Groupable g)
     {
+        // selected an unselected object and vice versa
         if (selection.contains(g))
         {
             this.selection.remove(g);
@@ -76,32 +81,31 @@ public class InteractionModel
         this.subs.notifySubscribers();
     }
 
+    /* unselected whole selected object*/
     public void clearSelection()
     {
         this.selection.clear();
         this.subs.notifySubscribers();
     }
 
-
+    /* is selected object empty?*/
     public boolean isSelectionEmpty()
     {
         return this.selection.isEmpty();
     }
 
-
+    /* helping tool indicate for rotated object*/
     public Point2D unrotated(Groupable g, double x, double y)
     {
         Rotate r;
         Point2D p, u;
-        // unrotated x y
         double uX, uY;
 
-        // get unrotated point
+        // get unrotated point from rotated object
         r = new Rotate(-g.getAngle(), g.getCenterX(), g.getCenterY());
         p = r.transform(x, y);
 
-        // world to local coordinate transform
-        // easier for position applying
+        // change local coordinate, center at 0,0
         uX = p.getX() - g.getCenterX();
         uY = p.getY() - g.getCenterY();
         u = new Point2D(uX, uY);
@@ -109,6 +113,7 @@ public class InteractionModel
         return u;
     }
 
+    /* is the mouse on the resize handle*/
     public Groupable getResizeHandle(double x, double y)
     {
         double handleSize;
@@ -137,11 +142,11 @@ public class InteractionModel
             {
                 return g;
             }
-
         }
         return null;
     }
 
+    /* is the mouse on the rotate handle*/
     public Groupable getRotateHandle(double x, double y)
     {
         double handleSize;
@@ -174,16 +179,17 @@ public class InteractionModel
         return null;
     }
 
+    /* subscriber tool*/
     public void notifySubscribers()
     {
         this.subs.notifySubscribers();
     }
-
     public void addSubscriber(Subscriber s)
     {
         this.subs.addSubscriber(s);
     }
 
+    /* undo/redo tools*/
     public void undo()
     {
         if(!undoStack.isEmpty())
@@ -198,7 +204,6 @@ public class InteractionModel
             System.out.println("Nothing to undo.");
         }
     }
-
     public void redo()
     {
         if(!redoStack.isEmpty())
@@ -212,6 +217,16 @@ public class InteractionModel
         {
             System.out.println("Nothing to redo.");
         }
+    }
+
+    public int undoStackSize()
+    {
+        return undoStack.size();
+    }
+
+    public int redoStackSize()
+    {
+        return redoStack.size();
     }
 
 

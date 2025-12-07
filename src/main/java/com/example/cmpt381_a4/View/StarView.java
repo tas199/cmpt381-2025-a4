@@ -15,7 +15,6 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 
-
 public class StarView extends StackPane implements Subscriber
 {
     private Canvas myCanvas;
@@ -30,13 +29,13 @@ public class StarView extends StackPane implements Subscriber
         this.gc = myCanvas.getGraphicsContext2D();
         this.getChildren().add(myCanvas);
 
+        // fixed size
         this.setMinSize(1500, 900);
         this.setPrefSize(1500, 900);
         this.setMaxSize(1500, 900);
-
-
     }
 
+    /* mouse event handle*/
     public void setupEvents(StarController controller)
     {
         setOnMousePressed(controller::handleMousePressed);
@@ -55,6 +54,7 @@ public class StarView extends StackPane implements Subscriber
         }
     }
 
+    /* combination of star object drawer*/
     private void draw_helper(GraphicsContext gc, Groupable g)
     {
         double w, h;
@@ -63,9 +63,8 @@ public class StarView extends StackPane implements Subscriber
         w = g.getWidth();
         h = g.getHeight();
 
-        // center
-        cX = g.getLeft() + w/2;
-        cY = g.getTop() + h/2;
+        cX = g.getCenterX();
+        cY = g.getCenterY();
 
         // center rotation
         gc.save();
@@ -83,6 +82,7 @@ public class StarView extends StackPane implements Subscriber
         gc.restore();
     }
 
+    /* green star*/
     private void drawStar(GraphicsContext gc, Groupable g)
     {
         double w, h;
@@ -132,6 +132,7 @@ public class StarView extends StackPane implements Subscriber
         gc.strokePolygon(x_pt, y_pt, 8);
     }
 
+    /* outsize oval*/
     private void drawOuterOval(GraphicsContext gc, Groupable g)
     {
         double top, left;
@@ -151,6 +152,7 @@ public class StarView extends StackPane implements Subscriber
 
     }
 
+    /* outsize oval + handles when selected*/
     private void drawOuterOvalSelected(GraphicsContext gc, Groupable s)
     {
         double top, bottom, left, right;
@@ -190,6 +192,7 @@ public class StarView extends StackPane implements Subscriber
         gc.strokeOval(cX-5, top-35, 10, 10);
     }
 
+    /* combination of group object drawer*/
     private void drawGroup(GraphicsContext gc, Groupable g)
     {
         for (Groupable child : g.getChildren())
@@ -231,6 +234,7 @@ public class StarView extends StackPane implements Subscriber
 
     }
 
+    /* unselected group*/
     private void drawGroupUnSelected(GraphicsContext gc, Groupable g)
     {
         double top, bottom, left, right;
@@ -255,6 +259,7 @@ public class StarView extends StackPane implements Subscriber
 
     }
 
+    /* selected group + handles*/
     private void drawGroupSelected(GraphicsContext gc, Groupable g)
     {
         double top, bottom, left, right;
@@ -291,6 +296,7 @@ public class StarView extends StackPane implements Subscriber
 
     }
 
+    /* draw star or stars' group*/
     private void drawStarOrGroup(GraphicsContext gc, Groupable g)
     {
         if (!g.hasChildren())
@@ -303,7 +309,6 @@ public class StarView extends StackPane implements Subscriber
             drawGroup(gc, g);
         }
     }
-
 
     public void update()
     {

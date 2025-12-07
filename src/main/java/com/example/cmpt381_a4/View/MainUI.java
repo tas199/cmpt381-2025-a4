@@ -11,7 +11,6 @@ import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
 
 import javafx.scene.layout.Pane;
-
 public class MainUI extends Pane
 {
     public MainUI()
@@ -32,6 +31,7 @@ public class MainUI extends Pane
 
         this.getChildren().add(view);
 
+        /* key handle*/
         this.sceneProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
                 newValue.setOnKeyPressed(controller::handleKeyPressed);

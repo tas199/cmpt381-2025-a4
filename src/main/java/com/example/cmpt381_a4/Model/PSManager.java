@@ -11,14 +11,15 @@ import java.util.ArrayList;
 
 public class PSManager
 {
+    /* subscriber*/
     private ArrayList<Subscriber> subs;
 
-    /* class's constructor*/
     public PSManager()
     {
         this.subs = new ArrayList<>();
     }
 
+    /* view update tools*/
     public void notifySubscribers()
     {
         for (Subscriber s : this.subs)
@@ -26,7 +27,6 @@ public class PSManager
             s.update();
         }
     }
-
     public void addSubscriber(Subscriber s)
     {
         this.subs.add(s);

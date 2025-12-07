@@ -12,25 +12,31 @@ import java.util.List;
 
 public class StarModel
 {
+    /* List of star or group of star*/
     private ArrayList<Groupable> starGroups;
 
+    /* publish-subscribe*/
     private PSManager subs;
 
-    /* class's constructor*/
     public StarModel()
     {
         this.starGroups = new ArrayList<>();
         this.subs = new PSManager();
-
     }
 
-    /* getter, setter, etc.*/
+    /* create container*/
     public Groupable createStar(double x, double y)
     {
         Groupable g = new Star(x, y);
         return g;
     }
 
+    /* adder, remover*/
+    public void addStar(Groupable g)
+    {
+        this.starGroups.add(g);
+        this.subs.notifySubscribers();
+    }
     public void addStar(List<Groupable> gL)
     {
         for (Groupable g : gL)
@@ -40,18 +46,11 @@ public class StarModel
         this.subs.notifySubscribers();
     }
 
-    public void addStar(Groupable g)
-    {
-        this.starGroups.add(g);
-        this.subs.notifySubscribers();
-    }
-
     public void removeStar(Groupable g)
     {
         this.starGroups.remove(g);
         this.subs.notifySubscribers();
     }
-
     public void removeStar(List<Groupable> gL)
     {
         for (Groupable g : gL)
@@ -66,15 +65,17 @@ public class StarModel
         return this.starGroups;
     }
 
-    public void addSubscriber(Subscriber s)
-    {
-        this.subs.addSubscriber(s);
-    }
-
 
     public void resize(Groupable g, double x, double y)
     {
-        g.resize(x, y);
+        if (!g.hasChildren())
+        {
+            ((Star) g).resize(x, y);
+        }
+        else
+        {
+            ((StarGroup) g).resize(x, y);
+        }
         this.subs.notifySubscribers();
     }
 
@@ -84,12 +85,12 @@ public class StarModel
         this.subs.notifySubscribers();
     }
 
+    /* move object*/
     public void move(Groupable g, double x, double y)
     {
         g.move(x, y);
         this.subs.notifySubscribers();
     }
-
     public void move(List<Groupable> gL, double x, double y)
     {
         for (Groupable g : gL)
@@ -99,13 +100,14 @@ public class StarModel
         this.subs.notifySubscribers();
     }
 
+    /* angle setter*/
     public void setAngle(Groupable g, double a)
     {
         g.setAngle(a);
         this.subs.notifySubscribers();
-
     }
 
+    /* if the mouse on object*/
     public boolean contains(double x, double y)
     {
         for (Groupable g : this.starGroups)
@@ -117,7 +119,9 @@ public class StarModel
         }
         return false;
     }
-    public Groupable whichStar(double x, double y)
+
+    /* which groupable*/
+    public Groupable whichGroupable(double x, double y)
     {
         for (Groupable g : this.starGroups)
         {
@@ -129,6 +133,7 @@ public class StarModel
         return null;
     }
 
+    /* undo/redo tool*/
     public Groupable doGroup(List<Groupable> gL)
     {
         StarGroup sg;
@@ -143,7 +148,6 @@ public class StarModel
 
         return sg;
     }
-
     public List<Groupable> unGroup(Groupable g)
     {
         List<Groupable> gL;
@@ -160,6 +164,12 @@ public class StarModel
         }
         return gL;
     }
+
+    public void addSubscriber(Subscriber s)
+    {
+        this.subs.addSubscriber(s);
+    }
+
 
 
 }

@@ -16,22 +16,19 @@ import javafx.scene.paint.Color;
 import javafx.scene.transform.Rotate;
 
 import java.util.ArrayList;
-
 public class Star implements Groupable
 {
-    /* star's size*/
+    /* star size component*/
     private double x, y;
-
     private double top, bottom, left, right;
-
-    private double prevWidth,  prevHeight;
-
     private double angle;
 
+    /* offscreen bitmap tool*/
     private WritableImage buffer;
     private PixelReader reader;
+    private double prevWidth,  prevHeight;
 
-    /* class's constructor*/
+
     public Star(double x, double y)
     {
         this.x = x;
@@ -41,10 +38,7 @@ public class Star implements Groupable
         this.left = x;
         this.right = x;
         this.angle = 0;
-
     }
-
-    /* getter, setter, etc.*/
 
     public double getX()
     {
@@ -56,35 +50,57 @@ public class Star implements Groupable
         return this.y;
     }
 
+    @Override
     public double getTop()
     {
         return this.top;
     }
 
+    @Override
     public double getBottom()
     {
         return this.bottom;
     }
-
+    @Override
     public double getLeft() {
         return this.left;
     }
-
+    @Override
     public double getRight()
     {
         return this.right;
     }
-
+    @Override
+    public double getWidth()
+    {
+        return Math.abs(this.right - this.left);
+    }
+    @Override
+    public double getHeight()
+    {
+        return Math.abs(this.bottom - this.top);
+    }
+    @Override
+    public double getCenterX()
+    {
+        return this.left + getWidth() / 2;
+    }
+    @Override
+    public double getCenterY()
+    {
+        return this.top + getHeight() / 2;
+    }
+    @Override
     public double getAngle()
     {
         return angle;
     }
-
+    @Override
     public void setAngle(double angle)
     {
         this.angle = angle;
     }
-
+    @Override
     public void move(double dX, double dY)
     {
         this.x += dX;
@@ -95,6 +111,7 @@ public class Star implements Groupable
         this.right += dX;
     }
 
+    /* resize the object creating*/
     public void resizeForCreate(double x2, double y2)
     {
         if (x2 <= this.x)
@@ -111,6 +128,7 @@ public class Star implements Groupable
         this.right = x2;
     }
 
+    @Override
     public void resize(double w, double h)
     {
         // minimum size
@@ -130,26 +148,7 @@ public class Star implements Groupable
         this.bottom = cY + newH/2;
     }
 
-    public double getWidth()
-    {
-        return this.right - this.left;
-    }
-
-    public double getHeight()
-    {
-        return this.bottom - this.top;
-    }
-
-    public double getCenterX()
-    {
-        return this.left + getWidth() / 2;
-    }
-
-    public double getCenterY()
-    {
-        return this.top + getHeight() / 2;
-    }
-
+    /* creation condition tool*/
     public boolean isDragRightBottom()
     {
         return (this.right > this.left+5) && (this.bottom > this.top+5);
@@ -187,13 +186,16 @@ public class Star implements Groupable
         return u;
     }
 
+    /* object bitmap*/
     public void offScreenBitmap()
     {
         double w, h;
 
+        // minimum size of star
         w = Math.max(getWidth(), 15);
         h = Math.max(getHeight(), 15);
 
+        // stop keeping snapshot frequency snap, less bigO cost
         if (this.buffer == null || this.prevWidth != w || this.prevHeight != h )
         {
             offScreenBitmapHelper(w, h);
@@ -247,6 +249,7 @@ public class Star implements Groupable
         x_pt[7] = cX - w/8;
         y_pt[7] = cY + h/8;
         offscreenGC.setFill(Color.WHITE);
+        // centered at 0,0
         offscreenGC.translate(w/2, h/2);
         offscreenGC.fillPolygon(x_pt, y_pt, 8);
 
@@ -254,24 +257,20 @@ public class Star implements Groupable
         this.reader = this.buffer.getPixelReader();
     }
 
+    @Override
     public boolean contains(double x, double y)
     {
         int px, py;
         Point2D p;
 
-        if (this.buffer == null || this.reader == null)
-        {
-            offScreenBitmap();
-        }
-
         if (this.buffer != null && this.reader != null)
         {
             p = unrotated(x, y);
-            // match with write able image
+            // shift it to 00 for left-top
             px = (int) (p.getX() + getWidth()/2);
             py = (int) (p.getY() + getHeight()/2);
 
-            // if x and y inside bitmap (rectangle) boundary
+            // if x and y inside bitmap star (white color) boundary
             if (px >= 0 && px < this.buffer.getWidth() &&
                     py >= 0 && py < this.buffer.getHeight())
             {

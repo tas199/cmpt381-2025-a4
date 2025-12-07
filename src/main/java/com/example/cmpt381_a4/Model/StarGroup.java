@@ -7,7 +7,6 @@ Course: CMPT381-01 T05
 
 package com.example.cmpt381_a4.Model;
 
-
 import javafx.geometry.Point2D;
 import javafx.scene.transform.Rotate;
 
@@ -15,9 +14,9 @@ import java.util.ArrayList;
 
 public class StarGroup implements Groupable
 {
+    /* group of star*/
     ArrayList<Groupable> children;
     private double top, bottom, left, right;
-
     private double angle;
 
     public StarGroup()
@@ -25,6 +24,7 @@ public class StarGroup implements Groupable
         this.children = new ArrayList<>();
     }
 
+    /* star adder*/
     public void addChildren(Groupable g)
     {
         this.children.add(g);
@@ -36,7 +36,6 @@ public class StarGroup implements Groupable
     {
         return true;
     }
-
     @Override
     public ArrayList<Groupable> getChildren()
     {
@@ -57,8 +56,6 @@ public class StarGroup implements Groupable
         this.right += dX;
     }
 
-
-
     @Override
     public void resize(double w, double h)
     {
@@ -68,13 +65,17 @@ public class StarGroup implements Groupable
         double ratioW, ratioH;
         double cxG, cyG, cX, cY;
         double newCX, newCY;
-        min = 70;
 
+        // minimum group size 70*70
+        min = 70;
         newW = Math.max(w, min);
         newH = Math.max(h, min);
+
+        // ratio of increase/increase size
         ratioW = newW / this.getWidth();
         ratioH = newH / this.getHeight();
 
+        // Group center
         cxG = getCenterX();
         cyG = getCenterY();
 
@@ -85,13 +86,16 @@ public class StarGroup implements Groupable
             sW = star.getWidth();
             sH = star.getHeight();
 
-            // change position
+            // new stars center position indicated by ration
             newCX = cxG + (cX-cxG)*ratioW;
             newCY = cyG + (cY-cyG)*ratioH;
 
+            // size changed by ratio
             star.resize(sW*ratioW, sH*ratioH);
+            // star position also move
             star.move(newCX-cX, newCY-cY);
         }
+        // undate direction
         setGroupSize();
     }
 
@@ -120,8 +124,6 @@ public class StarGroup implements Groupable
     public double getAngle() {
         return this.angle;
     }
-
-
     @Override
     public void setAngle(double a)
     {
@@ -147,6 +149,7 @@ public class StarGroup implements Groupable
             newCY = p.getY();
 
             star.setAngle(star.getAngle() + deltaAngle);
+            // move by following group rotate
             star.move(newCX-cX, newCY-cY);
         }
     }
@@ -173,12 +176,12 @@ public class StarGroup implements Groupable
 
     @Override
     public double getWidth() {
-        return this.right - this.left;
+        return Math.abs(this.right - this.left);
     }
 
     @Override
     public double getHeight() {
-        return this.bottom - this.top;
+        return Math.abs(this.bottom - this.top);
     }
 
     @Override
@@ -199,6 +202,7 @@ public class StarGroup implements Groupable
         double uX, uY;
         Point2D u;
 
+        // this can handle when the group box is rotated
         u = unrotated(x, y);
         uX = u.getX();
         uY = u.getY();
@@ -206,6 +210,7 @@ public class StarGroup implements Groupable
         hW = getWidth()/2;
         hH = getHeight()/2;
 
+        // if mouse inside the boundary
         if (uX >= -hW && uX <= hW && uY >= -hH && uY <= hH)
         {
             return true;
@@ -213,22 +218,23 @@ public class StarGroup implements Groupable
         return false;
     }
 
+    /* uopdate the size of group*/
     public void setGroupSize()
     {
-        // initialize to first start
+        // initialize to first start size
         Groupable gFirst = this.children.getFirst();
         this.top = gFirst.getTop();
         this.bottom = gFirst.getBottom();
         this.left = gFirst.getLeft();
         this.right = gFirst.getRight();
 
-        // compare to the rest
-        for (Groupable g : this.children)
+        // change component size by comparing other star
+        for (Groupable star : this.children)
         {
-            this.top = Math.min(this.top, g.getTop());
-            this.bottom = Math.max(this.bottom, g.getBottom());
-            this.left = Math.min(this.left, g.getLeft());
-            this.right = Math.max(this.right, g.getRight());
+            this.top = Math.min(this.top, star.getTop());
+            this.bottom = Math.max(this.bottom, star.getBottom());
+            this.left = Math.min(this.left, star.getLeft());
+            this.right = Math.max(this.right, star.getRight());
         }
     }
 
