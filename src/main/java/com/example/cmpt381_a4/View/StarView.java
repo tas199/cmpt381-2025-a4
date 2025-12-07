@@ -10,9 +10,12 @@ package com.example.cmpt381_a4.View;
 import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
 
+import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
 public class StarView extends StackPane implements Subscriber
@@ -23,11 +26,32 @@ public class StarView extends StackPane implements Subscriber
     private StarModel model;
     private InteractionModel iModel;
 
+    /* undo/redo label*/
+    private Label LastCmdLabel;
+    private Label undoLabel;
+    private Label redoLabel;
+    private String prevCommand;
+    private int prevUndoStack;
+    private int prevRedoStack;
+
+
     public StarView()
     {
         this.myCanvas = new Canvas(1500, 900);
         this.gc = myCanvas.getGraphicsContext2D();
-        this.getChildren().add(myCanvas);
+
+        this.prevCommand = "";
+        this.prevUndoStack = 0;
+        this.prevRedoStack = 0;
+
+        LastCmdLabel = new Label ("Last Command: "+this.prevCommand);
+        undoLabel = new Label("Undo stack size: "+this.prevUndoStack);
+        redoLabel = new Label("Redo stack size: "+this.prevRedoStack);
+        VBox vbox = new VBox();
+        vbox.getChildren().addAll(LastCmdLabel, undoLabel, redoLabel);
+
+        this.getChildren().addAll(this.myCanvas,  vbox);
+        StackPane.setAlignment(vbox, Pos.TOP_LEFT);
 
         // fixed size
         this.setMinSize(1500, 900);
@@ -52,6 +76,7 @@ public class StarView extends StackPane implements Subscriber
         {
             drawStarOrGroup(this.gc, g);
         }
+        undateLabel();
     }
 
     /* combination of star object drawer*/
@@ -323,6 +348,30 @@ public class StarView extends StackPane implements Subscriber
     public void setIModel(InteractionModel iModel)
     {
         this.iModel = iModel;
+    }
+
+    private void undateLabel()
+    {
+        if (iModel != null)
+        {
+            // make it less cost bigO
+            if (!this.prevCommand.equals(this.iModel.getLastCommand()))
+            {
+                this.LastCmdLabel.setText("Last Command: " + this.iModel.getLastCommand());
+            }
+            if (this.prevUndoStack != this.iModel.undoStackSize())
+            {
+                this.undoLabel.setText("Undo stack size: " + this.iModel.undoStackSize());
+            }
+            if (this.prevRedoStack != this.iModel.redoStackSize())
+            {
+                this.redoLabel.setText("Redo stack size: " + this.iModel.redoStackSize());
+            }
+
+            this.prevCommand = this.iModel.getLastCommand();
+            this.prevUndoStack = this.iModel.undoStackSize();
+            this.prevRedoStack = this.iModel.redoStackSize();
+        }
     }
 
 }

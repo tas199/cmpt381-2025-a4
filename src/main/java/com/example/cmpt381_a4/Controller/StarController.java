@@ -15,7 +15,6 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
 import java.util.List;
-
 public class StarController
 {
     private StarModel model;
@@ -75,7 +74,7 @@ public class StarController
                     return;
                 }
 
-                Groupable ws = this.model.whichStar(x, y);
+                Groupable ws = this.model.whichGroupable(x, y);
                 if (ws != null)
                 {
                     if (e.isControlDown())
@@ -119,7 +118,10 @@ public class StarController
             case CREATED ->
             {
                 Groupable g = this.model.createStar(x, y);
-                this.model.addStar(g);
+                Command cmd = new createCommand(this.model, g);
+                cmd.doit();
+                this.iModel.pushUndoStack(cmd);
+                //this.model.addStar(g);
                 this.iModel.setSelection(g);
                 this.state = InteractionState.RESIZING_FOR_CREATE;
             }
@@ -130,12 +132,22 @@ public class StarController
             }
             case RESIZING ->
             {
+                double w = selectedRef.getWidth();
+                double h = selectedRef.getHeight();
+
                 Point2D p = this.iModel.unrotated(this.selectedRef, x, y);
 
-                double uX = p.getX()*2;
-                double uY = p.getY()*2;
+                double uW = p.getX()*2;
+                double uH = p.getY()*2;
 
-                this.model.resize(this.selectedRef, uX, uY);
+                double ratioW = uW/w;
+                double ratioH = uH/h;
+
+                for (Groupable g : this.iModel.getSelection())
+                {
+                    this.model.resize(g, g.getWidth()*ratioW, g.getHeight()*ratioH);
+
+                }
 
             }
             case DRAGGING ->
@@ -201,7 +213,7 @@ public class StarController
             }
             case G ->
             {
-                System.out.println("G");
+                System.out.println("GROUP");
                 if (!this.iModel.isSelectionEmpty())
                 {
                     Groupable g = this.model.doGroup(this.iModel.getSelection());
@@ -211,13 +223,25 @@ public class StarController
 
             case U ->
             {
-                System.out.println("U");
+                System.out.println("UNGROUP");
                 if (this.iModel.getSelection().size() == 1)
                 {
                     Groupable g = this.iModel.getSelection().getFirst();
                     List<Groupable> gL = this.model.unGroup(g);
                     this.iModel.clearSelection();
                 }
+            }
+
+            case Z ->
+            {
+                System.out.println("UNDO");
+                this.iModel.undo();
+            }
+
+            case R  ->
+            {
+                System.out.println("REDO");
+                this.iModel.redo();
             }
         }
 

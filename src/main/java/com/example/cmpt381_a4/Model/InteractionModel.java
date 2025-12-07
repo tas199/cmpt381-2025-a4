@@ -25,6 +25,7 @@ public class InteractionModel
     /* stack data of undo and redo*/
     Stack<Command> undoStack;
     Stack<Command> redoStack;
+    String lastCommand;
 
     public InteractionModel()
     {
@@ -32,6 +33,7 @@ public class InteractionModel
         selection = new ArrayList<>();
         undoStack = new Stack<>();
         redoStack = new Stack<>();
+        this.lastCommand = "";
     }
 
     /* getter and setter for object selection*/
@@ -194,9 +196,9 @@ public class InteractionModel
     {
         if(!undoStack.isEmpty())
         {
-            Command c = undoStack.pop();
-            c.doit();
-            redoStack.push(c);
+            Command cmd = undoStack.pop();
+            cmd.undo();
+            redoStack.push(cmd);
             this.subs.notifySubscribers();
         }
         else
@@ -208,9 +210,9 @@ public class InteractionModel
     {
         if(!redoStack.isEmpty())
         {
-            Command c = redoStack.pop();
-            c.doit();
-            undoStack.push(c);
+            Command cmd = redoStack.pop();
+            cmd.doit();
+            undoStack.push(cmd);
             this.subs.notifySubscribers();
         }
         else
@@ -219,15 +221,29 @@ public class InteractionModel
         }
     }
 
+    public void pushUndoStack(Command c)
+    {
+        this.undoStack.push(c);
+        this.redoStack.clear();
+    }
+
     public int undoStackSize()
     {
         return undoStack.size();
     }
-
     public int redoStackSize()
     {
         return redoStack.size();
     }
+    public void setLastCommand(String s)
+    {
+        this.lastCommand = s;
+    }
+    public String getLastCommand()
+    {
+        return this.lastCommand;
+    }
+
 
 
 
