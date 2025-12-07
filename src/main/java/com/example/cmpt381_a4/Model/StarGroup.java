@@ -60,11 +60,36 @@ public class StarGroup implements Groupable
     @Override
     public void resize(double w, double h)
     {
-        for (Groupable g : this.children)
-        {
-            g.resize(w, h);
-        }
+        double min;
+        double newW, newH;
+        double cW, cH;
+        double ratioW, ratioH;
+        double cxG, cyG, cX, cY;
+        double newX, newY;
+        min = 70;
 
+        newW = Math.max(w, min);
+        newH = Math.max(h, min);
+        ratioW = newW / this.getWidth();
+        ratioH = newH / this.getHeight();
+        cxG = getCenterX();
+        cyG = getCenterY();
+
+        for (Groupable child : this.children)
+        {
+            cX = child.getCenterX();
+            cY = child.getCenterY();
+            cW = child.getWidth();
+            cH = child.getHeight();
+
+            // change position
+            newX = cxG + (cX-cxG)*ratioW;
+            newY = cyG + (cY-cyG)*ratioH;
+
+            child.resize(cW*ratioW, cH*ratioH);
+            child.move(newX-cX, newY-cY);
+        }
+        setGroupSize();
     }
 
     @Override
