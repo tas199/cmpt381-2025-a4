@@ -83,7 +83,7 @@ public class InteractionModel
     }
 
 
-    public Point2D unrotatedStar(Groupable g, double x, double y)
+    public Point2D unrotated(Groupable g, double x, double y)
     {
         Rotate r;
         Point2D p, u;
@@ -103,7 +103,7 @@ public class InteractionModel
         return u;
     }
 
-    public Groupable getResizeHandleStar(double x, double y)
+    public Groupable getResizeHandle(double x, double y)
     {
         double handleSize;
         double inT, inB, inL, inR;
@@ -114,7 +114,7 @@ public class InteractionModel
         handleSize = 12;
         for (Groupable g: this.selection)
         {
-            u = unrotatedStar(g, x, y);
+            u = unrotated(g, x, y);
             uX = u.getX();
             uY = u.getY();
 
@@ -136,7 +136,7 @@ public class InteractionModel
         return null;
     }
 
-    public Groupable getRotateHandleStar(double x, double y)
+    public Groupable getRotateHandle(double x, double y)
     {
         double handleSize;
         double atX, atY;
@@ -147,7 +147,7 @@ public class InteractionModel
 
         handleSize = 12;
         for (Groupable g: this.selection) {
-            u = unrotatedStar(g, x, y);
+            u = unrotated(g, x, y);
             uX = u.getX();
             uY = u.getY();
 

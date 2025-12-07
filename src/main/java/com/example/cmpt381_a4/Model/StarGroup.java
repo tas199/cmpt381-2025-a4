@@ -57,7 +57,8 @@ public class StarGroup implements Groupable
         this.right += dX;
     }
 
-    
+
+
     @Override
     public void resize(double w, double h)
     {
@@ -73,6 +74,7 @@ public class StarGroup implements Groupable
         newH = Math.max(h, min);
         ratioW = newW / this.getWidth();
         ratioH = newH / this.getHeight();
+
         cxG = getCenterX();
         cyG = getCenterY();
 
@@ -146,7 +148,6 @@ public class StarGroup implements Groupable
 
             star.setAngle(star.getAngle() + deltaAngle);
             star.move(newCX-cX, newCY-cY);
-
         }
     }
 
@@ -222,10 +223,8 @@ public class StarGroup implements Groupable
         this.right = gFirst.getRight();
 
         // compare to the rest
-        for (int i = 0; i < this.children.size(); i++)
+        for (Groupable g : this.children)
         {
-            Groupable g = this.children.get(i);
-
             this.top = Math.min(this.top, g.getTop());
             this.bottom = Math.max(this.bottom, g.getBottom());
             this.left = Math.min(this.left, g.getLeft());

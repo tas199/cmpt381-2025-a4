@@ -167,7 +167,7 @@ public class Star implements Groupable
         return null;
     }
 
-    public Point2D unrotatedStar(double x, double y)
+    public Point2D unrotated(double x, double y)
     {
         Rotate r;
         Point2D p, u;
@@ -266,7 +266,7 @@ public class Star implements Groupable
 
         if (this.buffer != null && this.reader != null)
         {
-            p = unrotatedStar(x, y);
+            p = unrotated(x, y);
             // match with write able image
             px = (int) (p.getX() + getWidth()/2);
             py = (int) (p.getY() + getHeight()/2);
@@ -281,11 +281,5 @@ public class Star implements Groupable
 
         return false;
     }
-
-
-
-
-
-
 
 }

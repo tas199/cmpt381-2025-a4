@@ -54,7 +54,7 @@ public class StarController
         {
             case READY ->
             {
-                Groupable sResize = this.iModel.getResizeHandleStar(x, y);
+                Groupable sResize = this.iModel.getResizeHandle(x, y);
                 if (sResize != null)
                 {
                     this.selectedRef = sResize;
@@ -62,7 +62,7 @@ public class StarController
                     return;
                 }
 
-                Groupable sRotate = this.iModel.getRotateHandleStar(x, y);
+                Groupable sRotate = this.iModel.getRotateHandle(x, y);
                 if (sRotate != null)
                 {
                     this.selectedRef = sRotate;
@@ -130,13 +130,13 @@ public class StarController
             }
             case RESIZING ->
             {
-                Point2D p = this.iModel.unrotatedStar(this.selectedRef, x, y);
-                double w = p.getX()*2;
-                double h = p.getY()*2;
-                for (Groupable s : this.iModel.getSelection())
-                {
-                    this.model.resize(s, w, h);
-                }
+                Point2D p = this.iModel.unrotated(this.selectedRef, x, y);
+
+                double uX = p.getX()*2;
+                double uY = p.getY()*2;
+
+                this.model.resize(this.selectedRef, uX, uY);
+
             }
             case DRAGGING ->
             {

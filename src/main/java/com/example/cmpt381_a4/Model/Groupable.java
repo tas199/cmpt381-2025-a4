@@ -11,7 +11,7 @@ public interface Groupable
     ArrayList<Groupable> getChildren();
     void move(double dX, double dY);
     void resize(double w, double h);
-    Point2D unrotatedStar(double x, double y);
+    Point2D unrotated(double x, double y);
     double getAngle();
     void setAngle(double angle);
     double getTop();
