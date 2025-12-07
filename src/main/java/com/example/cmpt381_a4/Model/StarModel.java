@@ -90,6 +90,15 @@ public class StarModel
         this.subs.notifySubscribers();
     }
 
+    public void move(List<Groupable> gL, double x, double y)
+    {
+        for (Groupable g : gL)
+        {
+            this.move(g, x, y);
+        }
+        this.subs.notifySubscribers();
+    }
+
     public void setAngle(Groupable g, double a)
     {
         g.setAngle(a);
