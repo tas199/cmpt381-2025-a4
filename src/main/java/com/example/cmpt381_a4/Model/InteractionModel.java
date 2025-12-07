@@ -12,6 +12,7 @@ import javafx.scene.transform.Rotate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 
 public class InteractionModel
 {
@@ -19,10 +20,15 @@ public class InteractionModel
     private List<Groupable> selection;
     private PSManager subs;
 
+    Stack<Command> undoStack;
+    Stack<Command> redoStack;
+
     public InteractionModel()
     {
         this.subs = new PSManager();
         selection = new ArrayList<>();
+        undoStack = new Stack<>();
+        redoStack = new Stack<>();
     }
 
     public void setSelection(Groupable g)
@@ -177,5 +183,39 @@ public class InteractionModel
     {
         this.subs.addSubscriber(s);
     }
+
+    public void undo()
+    {
+        if(!undoStack.isEmpty())
+        {
+            Command c = undoStack.pop();
+            c.doit();
+            redoStack.push(c);
+            this.subs.notifySubscribers();
+        }
+        else
+        {
+            System.out.println("Nothing to undo.");
+        }
+    }
+
+    public void redo()
+    {
+        if(!redoStack.isEmpty())
+        {
+            Command c = redoStack.pop();
+            c.doit();
+            undoStack.push(c);
+            this.subs.notifySubscribers();
+        }
+        else
+        {
+            System.out.println("Nothing to redo.");
+        }
+    }
+
+
+
+
 
 }
