@@ -46,9 +46,9 @@ public class StarGroup implements Groupable
     @Override
     public void move(double dX, double dY)
     {
-        for (Groupable g : this.children)
+        for (Groupable star : this.children)
         {
-            g.move(dX, dY);
+            star.move(dX, dY);
         }
 
         this.top += dY;
@@ -62,10 +62,10 @@ public class StarGroup implements Groupable
     {
         double min;
         double newW, newH;
-        double cW, cH;
+        double sW, sH;
         double ratioW, ratioH;
         double cxG, cyG, cX, cY;
-        double newX, newY;
+        double newCX, newCY;
         min = 70;
 
         newW = Math.max(w, min);
@@ -75,19 +75,19 @@ public class StarGroup implements Groupable
         cxG = getCenterX();
         cyG = getCenterY();
 
-        for (Groupable child : this.children)
+        for (Groupable star : this.children)
         {
-            cX = child.getCenterX();
-            cY = child.getCenterY();
-            cW = child.getWidth();
-            cH = child.getHeight();
+            cX = star.getCenterX();
+            cY = star.getCenterY();
+            sW = star.getWidth();
+            sH = star.getHeight();
 
             // change position
-            newX = cxG + (cX-cxG)*ratioW;
-            newY = cyG + (cY-cyG)*ratioH;
+            newCX = cxG + (cX-cxG)*ratioW;
+            newCY = cyG + (cY-cyG)*ratioH;
 
-            child.resize(cW*ratioW, cH*ratioH);
-            child.move(newX-cX, newY-cY);
+            star.resize(sW*ratioW, sH*ratioH);
+            star.move(newCX-cX, newCY-cY);
         }
         setGroupSize();
     }
@@ -118,10 +118,35 @@ public class StarGroup implements Groupable
         return this.angle;
     }
 
+
     @Override
     public void setAngle(double a)
     {
+        double deltaAngle;
+        double cxG, cyG, cX, cY;
+        Rotate r;
+        double newCX, newCY;
+
+        deltaAngle = a - this.angle;
         this.angle = a;
+
+        cxG = getCenterX();
+        cyG = getCenterY();
+        r = new Rotate(deltaAngle, cxG, cyG);
+
+        for (Groupable star : this.children)
+        {
+            cX = star.getCenterX();
+            cY = star.getCenterY();
+
+            Point2D p = r.transform(cX, cY);
+            newCX = p.getX();
+            newCY = p.getY();
+
+            star.setAngle(star.getAngle() + deltaAngle);
+            star.move(newCX-cX, newCY-cY);
+
+        }
     }
 
     @Override
@@ -197,7 +222,6 @@ public class StarGroup implements Groupable
             this.bottom = Math.max(this.bottom, g.getBottom());
             this.left = Math.min(this.left, g.getLeft());
             this.right = Math.max(this.right, g.getRight());
-
         }
     }
 
