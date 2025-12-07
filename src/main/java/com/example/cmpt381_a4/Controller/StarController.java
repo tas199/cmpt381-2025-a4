@@ -8,7 +8,6 @@ Course: CMPT381-01 T05
 package com.example.cmpt381_a4.Controller;
 
 import com.example.cmpt381_a4.Model.*;
-import com.example.cmpt381_a4.View.*;
 import javafx.geometry.Point2D;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
@@ -118,7 +117,7 @@ public class StarController
             case CREATED ->
             {
                 Groupable g = this.model.createStar(x, y);
-                Command cmd = new createCommand(this.model, g);
+                Command cmd = new CreateCommand(this.model, g);
                 cmd.doit();
                 this.iModel.pushUndoStack(cmd);
                 //this.model.addStar(g);
@@ -205,11 +204,19 @@ public class StarController
             case DELETE, BACK_SPACE ->
             {
                 System.out.println("DELETE");
-                for (Groupable g : this.iModel.getSelection())
+
+                // this will not push to stack when the selection is empty
+                if (!this.iModel.isSelectionEmpty())
                 {
-                    this.model.removeStar(g);
+                    Command cmd = new DeleteCommand(this.model, this.iModel.getSelection());
+                    cmd.doit();
+                    this.iModel.pushUndoStack(cmd);
+//                for (Groupable g : this.iModel.getSelection())
+//                {
+//                    this.model.removeStar(g);
+//                }
+                    this.iModel.clearSelection();
                 }
-                this.iModel.clearSelection();
             }
             case G ->
             {
