@@ -16,7 +16,7 @@ import java.util.List;
 public class InteractionModel
 {
     /**/
-    private List<Star> selection;
+    private List<Groupable> selection;
     private PSManager subs;
 
     public InteractionModel()
@@ -25,49 +25,47 @@ public class InteractionModel
         selection = new ArrayList<>();
     }
 
-    /* getter, setter, etc.*/
-    public void setSelection(Star s)
+    public void setSelection(Groupable g)
     {
         this.selection.clear();
-        this.selection.add(s);
+        selectionControlButton(g);
         this.subs.notifySubscribers();
     }
 
-    public void setSelection(List<Star> ls)
+    public void setSelection(List<Groupable> gL)
     {
-        this.selection.clear();
-        this.selection.addAll(ls);
+        this.selection = gL;
         this.subs.notifySubscribers();
     }
 
-    public List<Star> getSelection()
+    public List<Groupable> getSelection()
     {
         return this.selection;
     }
 
-    public Star getSelected()
+    public Groupable getSelected()
     {
         if (this.selection.isEmpty())
         {
             return null;
         }
-        return this.selection.get(0);
+        return this.selection.getFirst();
     }
 
-    public boolean isSelected(Star s)
+    public boolean isSelected(Groupable s)
     {
         return this.selection.contains(s);
     }
 
-    public void selectionControlButton(Star s)
+    public void selectionControlButton(Groupable g)
     {
-        if (selection.contains(s))
+        if (selection.contains(g))
         {
-            this.selection.remove(s);
+            this.selection.remove(g);
         }
         else
         {
-            this.selection.add(s);
+            this.selection.add(g);
         }
         this.subs.notifySubscribers();
     }
@@ -85,7 +83,7 @@ public class InteractionModel
     }
 
 
-    public Point2D unrotatedStar(Star s, double x, double y)
+    public Point2D unrotatedStar(Groupable g, double x, double y)
     {
         Rotate r;
         Point2D p, u;
@@ -93,19 +91,19 @@ public class InteractionModel
         double uX, uY;
 
         // get unrotated point
-        r = new Rotate(-s.getAngle(), s.getCenterX(), s.getCenterY());
+        r = new Rotate(-g.getAngle(), g.getCenterX(), g.getCenterY());
         p = r.transform(x, y);
 
         // world to local coordinate transform
         // easier for position applying
-        uX = p.getX() - s.getCenterX();
-        uY = p.getY() - s.getCenterY();
+        uX = p.getX() - g.getCenterX();
+        uY = p.getY() - g.getCenterY();
         u = new Point2D(uX, uY);
 
         return u;
     }
 
-    public Star getResizeHandleStar(double x, double y)
+    public Groupable getResizeHandleStar(double x, double y)
     {
         double handleSize;
         double inT, inB, inL, inR;
@@ -114,14 +112,14 @@ public class InteractionModel
         Point2D u;
 
         handleSize = 12;
-        for (Star s: this.selection)
+        for (Groupable g: this.selection)
         {
-            u = unrotatedStar(s, x, y);
+            u = unrotatedStar(g, x, y);
             uX = u.getX();
             uY = u.getY();
 
-            w = s.getWidth();
-            h = s.getHeight();
+            w = g.getWidth();
+            h = g.getHeight();
 
             inT = h/2 - handleSize/2;
             inB = h/2 + handleSize/2;
@@ -131,14 +129,14 @@ public class InteractionModel
             if (uX >= inL && uX <= inR &&
                     uY >= inT && uY <= inB)
             {
-                return s;
+                return g;
             }
 
         }
         return null;
     }
 
-    public Star getRotateHandleStar(double x, double y)
+    public Groupable getRotateHandleStar(double x, double y)
     {
         double handleSize;
         double atX, atY;
@@ -148,12 +146,12 @@ public class InteractionModel
         Point2D u;
 
         handleSize = 12;
-        for (Star s: this.selection) {
-            u = unrotatedStar(s, x, y);
+        for (Groupable g: this.selection) {
+            u = unrotatedStar(g, x, y);
             uX = u.getX();
             uY = u.getY();
 
-            h = s.getHeight();
+            h = g.getHeight();
             atX = 0;
             atY = -h/2 -30;
 
@@ -164,7 +162,7 @@ public class InteractionModel
 
             if (uX >= inL && uX <= inR &&
                     uY >= inT && uY <= inB) {
-                return s;
+                return g;
             }
         }
         return null;

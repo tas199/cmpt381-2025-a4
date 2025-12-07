@@ -8,46 +8,62 @@ Course: CMPT381-01 T05
 package com.example.cmpt381_a4.Model;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class StarModel
 {
-    /* Star container*/
-    private ArrayList<Star> stars;
+    private ArrayList<Groupable> starGroups;
 
-    /* subscriber*/
     private PSManager subs;
-    /* class's constructor*/
 
     /* class's constructor*/
     public StarModel()
     {
-        this.stars = new ArrayList<>();
+        this.starGroups = new ArrayList<>();
         this.subs = new PSManager();
 
     }
 
     /* getter, setter, etc.*/
-    public Star createStar(double x, double y)
+    public Groupable createStar(double x, double y)
     {
-        Star s = new Star(x, y);
-        return s;
+        Groupable g = new Star(x, y);
+        return g;
     }
 
-    public void addStar(Star s)
+    public void addStar(List<Groupable> gL)
     {
-        this.stars.add(s);
+        for (Groupable g : gL)
+        {
+            this.starGroups.add(g);
+        }
         this.subs.notifySubscribers();
     }
 
-    public void removeStar(Star s)
+    public void addStar(Groupable g)
     {
-        this.stars.remove(s);
+        this.starGroups.add(g);
         this.subs.notifySubscribers();
     }
 
-    public ArrayList<Star> getStars()
+    public void removeStar(Groupable g)
     {
-        return this.stars;
+        this.starGroups.remove(g);
+        this.subs.notifySubscribers();
+    }
+
+    public void removeStar(List<Groupable> gL)
+    {
+        for (Groupable g : gL)
+        {
+            this.starGroups.remove(g);
+        }
+        this.subs.notifySubscribers();
+    }
+
+    public ArrayList<Groupable> getStars()
+    {
+        return this.starGroups;
     }
 
     public void addSubscriber(Subscriber s)
@@ -56,52 +72,84 @@ public class StarModel
     }
 
 
-    public void resize(Star s, double x, double y)
+    public void resize(Groupable g, double x, double y)
     {
-        s.resize(x, y);
+        g.resize(x, y);
         this.subs.notifySubscribers();
     }
 
-    public void resizeForCreate(Star s, double x, double y)
+    public void resizeForCreate(Groupable g, double x, double y)
     {
-        s.resizeForCreate(x, y);
+        ((Star) g).resizeForCreate(x, y);
         this.subs.notifySubscribers();
     }
 
-    public void move(Star s, double x, double y)
+    public void move(Groupable g, double x, double y)
     {
-        s.move(x, y);
+        g.move(x, y);
         this.subs.notifySubscribers();
     }
 
-    public void setAngle(Star s, double a)
+    public void setAngle(Groupable g, double a)
     {
-        s.setAngle(a);
+        g.setAngle(a);
         this.subs.notifySubscribers();
 
     }
 
     public boolean contains(double x, double y)
     {
-        for (Star s : this.stars)
+        for (Groupable g : this.starGroups)
         {
-            if (s.contains(x, y))
+            if (g.contains(x, y))
             {
                 return true;
             }
         }
         return false;
     }
-    public Star whichStar(double x, double y)
+    public Groupable whichStar(double x, double y)
     {
-        for (Star s : this.stars)
+        for (Groupable g : this.starGroups)
         {
-            if (s.contains(x, y))
+            if (g.contains(x, y))
             {
-                return s;
+                return g;
             }
         }
         return null;
+    }
+
+    public Groupable doGroup(List<Groupable> gL)
+    {
+        StarGroup sg;
+
+        sg = new StarGroup();
+        for (Groupable g : gL)
+        {
+            sg.addChildren(g);
+            this.starGroups.remove(g);
+        }
+        this.starGroups.add(sg);
+
+        return sg;
+    }
+
+    public List<Groupable> unGroup(Groupable g)
+    {
+        List<Groupable> gL;
+
+        gL = new ArrayList<>();
+        if(g.hasChildren())
+        {
+            for (Groupable child : g.getChildren())
+            {
+                this.starGroups.add(child);
+                gL.add(child);
+            }
+            this.starGroups.remove(g);
+        }
+        return gL;
     }
 
 

@@ -10,17 +10,18 @@ package com.example.cmpt381_a4.Controller;
 import com.example.cmpt381_a4.Model.*;
 import com.example.cmpt381_a4.View.*;
 import javafx.geometry.Point2D;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+
+import java.util.List;
 
 public class StarController
 {
     private StarModel model;
     private InteractionModel iModel;
 
-    private Star selectedRef;
+    private Groupable selectedRef;
     private double prevX, prevY;
     private double dX, dY;
     private double prevAngle;
@@ -53,7 +54,7 @@ public class StarController
         {
             case READY ->
             {
-                Star sResize = this.iModel.getResizeHandleStar(x, y);
+                Groupable sResize = this.iModel.getResizeHandleStar(x, y);
                 if (sResize != null)
                 {
                     this.selectedRef = sResize;
@@ -61,7 +62,7 @@ public class StarController
                     return;
                 }
 
-                Star sRotate = this.iModel.getRotateHandleStar(x, y);
+                Groupable sRotate = this.iModel.getRotateHandleStar(x, y);
                 if (sRotate != null)
                 {
                     this.selectedRef = sRotate;
@@ -74,7 +75,7 @@ public class StarController
                     return;
                 }
 
-                Star ws = this.model.whichStar(x, y);
+                Groupable ws = this.model.whichStar(x, y);
                 if (ws != null)
                 {
                     if (e.isControlDown())
@@ -117,30 +118,31 @@ public class StarController
         {
             case CREATED ->
             {
-                Star s = this.model.createStar(x, y);
-                this.model.addStar(s);
-                this.iModel.setSelection(s);
+                Groupable g = this.model.createStar(x, y);
+                this.model.addStar(g);
+                this.iModel.setSelection(g);
                 this.state = InteractionState.RESIZING_FOR_CREATE;
             }
             case RESIZING_FOR_CREATE ->
             {
-                this.model.resizeForCreate(this.iModel.getSelected(), x, y);
+
+                this.model.resizeForCreate((Star) this.iModel.getSelected(), x, y);
             }
             case RESIZING ->
             {
                 Point2D p = this.iModel.unrotatedStar(this.selectedRef, x, y);
                 double w = p.getX()*2;
                 double h = p.getY()*2;
-                for (Star s : this.iModel.getSelection())
+                for (Groupable s : this.iModel.getSelection())
                 {
                     this.model.resize(s, w, h);
                 }
             }
             case DRAGGING ->
             {
-                for (Star s : this.iModel.getSelection())
+                for (Groupable g : this.iModel.getSelection())
                 {
-                    this.model.move(s, this.dX, this.dY);
+                    this.model.move(g, this.dX, this.dY);
                 }
             }
             case ROTATING ->
@@ -151,9 +153,9 @@ public class StarController
                 double currAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
                 double deltaAngle = currAngle - this.prevAngle;
 
-                for (Star s : this.iModel.getSelection())
+                for (Groupable g : this.iModel.getSelection())
                 {
-                    this.model.setAngle(s, s.getAngle() + deltaAngle);
+                    this.model.setAngle(g, g.getAngle() + deltaAngle);
                 }
                 this.prevAngle = currAngle;
             }
@@ -171,10 +173,10 @@ public class StarController
             }
             case RESIZING_FOR_CREATE ->
             {
-                Star s = this.iModel.getSelected();
-                if (!s.isDragRightBottom())
+                Groupable g = this.iModel.getSelected();
+                if (! ((Star) g).isDragRightBottom())
                 {
-                    this.model.removeStar(s);
+                    this.model.removeStar(g);
                     this.iModel.clearSelection();
                 }
             }
@@ -186,14 +188,40 @@ public class StarController
 
     public void handleKeyPressed(KeyEvent e)
     {
-        if (e.getCode() == KeyCode.DELETE ||  e.getCode() == KeyCode.BACK_SPACE)
+        switch (e.getCode())
         {
-            for (Star s : this.iModel.getSelection())
+            case DELETE, BACK_SPACE ->
             {
-                this.model.removeStar(s);
+                System.out.println("DELETE");
+                for (Groupable g : this.iModel.getSelection())
+                {
+                    this.model.removeStar(g);
+                }
+                this.iModel.clearSelection();
             }
-            this.iModel.clearSelection();
+            case G ->
+            {
+                System.out.println("G");
+                if (!this.iModel.isSelectionEmpty())
+                {
+                    Groupable g = this.model.doGroup(this.iModel.getSelection());
+                    iModel.setSelection(g);
+                }
+            }
+
+            case U ->
+            {
+                System.out.println("U");
+                if (this.iModel.getSelection().size() == 1)
+                {
+                    Groupable g = this.iModel.getSelection().getFirst();
+                    List<Groupable> gL = this.model.unGroup(g);
+                    this.iModel.clearSelection();
+                }
+            }
         }
+
+
     }
 
     public void handleMouseClicked(MouseEvent e)

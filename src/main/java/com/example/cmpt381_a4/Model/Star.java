@@ -15,7 +15,7 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Rotate;
 
-import java.util.List;
+import java.util.ArrayList;
 
 public class Star implements Groupable
 {
@@ -156,13 +156,13 @@ public class Star implements Groupable
     }
 
     @Override
-    public boolean isGroup()
+    public boolean hasChildren()
     {
-        return true;
+        return false;
     }
 
     @Override
-    public List<Groupable> getChildren()
+    public ArrayList<Groupable> getChildren()
     {
         return null;
     }

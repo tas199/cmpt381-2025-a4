@@ -10,16 +10,11 @@ package com.example.cmpt381_a4.View;
 import com.example.cmpt381_a4.Controller.*;
 import com.example.cmpt381_a4.Model.*;
 
-import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.PixelReader;
-import javafx.scene.image.WritableImage;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 
-import java.util.HashMap;
-import java.util.Map;
 
 public class StarView extends StackPane implements Subscriber
 {
@@ -29,8 +24,6 @@ public class StarView extends StackPane implements Subscriber
     private StarModel model;
     private InteractionModel iModel;
 
-    //private Map<Star, WritableImage> buffers = new HashMap<>();
-    //private Map<Star, PixelReader> readers = new HashMap<>();
     public StarView()
     {
         this.myCanvas = new Canvas(1500, 900);
@@ -56,54 +49,52 @@ public class StarView extends StackPane implements Subscriber
     {
         this.gc.clearRect(0, 0, this.myCanvas.getWidth(), this.myCanvas.getHeight());
 
-        for (Star s : this.model.getStars())
+        for (Groupable g : this.model.getStars())
         {
-            draw_helper(this.gc, s);
-            s.offScreenBitmap();
-
+            drawStarOrGroup(this.gc, g);
         }
     }
 
-    private void draw_helper(GraphicsContext gc, Star s)
+    private void draw_helper(GraphicsContext gc, Groupable g)
     {
         double w, h;
         double cX, cY;
 
-        w = s.getWidth();
-        h = s.getHeight();
+        w = g.getWidth();
+        h = g.getHeight();
 
         // center
-        cX = s.getLeft() + w/2;
-        cY = s.getTop() + h/2;
+        cX = g.getLeft() + w/2;
+        cY = g.getTop() + h/2;
 
         // center rotation
         gc.save();
         gc.translate(cX, cY);
-        gc.rotate(s.getAngle());
+        gc.rotate(g.getAngle());
         gc.translate(-cX, -cY);
 
-        drawStar(gc, s);
-        drawOuterOval(gc, s);
-        if (this.iModel.getSelection().contains(s))
+        drawStar(gc, g);
+        drawOuterOval(gc, g);
+        if (this.iModel.getSelection().contains(g))
         {
-            drawOuterOvalSelected(this.gc, s);
+            drawOuterOvalSelected(this.gc, g);
         }
 
         gc.restore();
     }
 
-    private void drawStar(GraphicsContext gc, Star s)
+    private void drawStar(GraphicsContext gc, Groupable g)
     {
         double w, h;
         double cX, cY;
         double[] x_pt, y_pt ;
 
-        w = s.getWidth();
-        h = s.getHeight();
+        w = g.getWidth();
+        h = g.getHeight();
 
         // center
-        cX = s.getCenterX();
-        cY = s.getCenterY();
+        cX = g.getCenterX();
+        cY = g.getCenterY();
 
         // 4 points star shape
         gc.setFill(Color.LIMEGREEN);
@@ -141,26 +132,26 @@ public class StarView extends StackPane implements Subscriber
         gc.strokePolygon(x_pt, y_pt, 8);
     }
 
-    private void drawOuterOval(GraphicsContext gc, Star s)
+    private void drawOuterOval(GraphicsContext gc, Groupable g)
     {
         double top, left;
         double w, h;
 
-        w = s.getWidth();
-        h = s.getHeight();
+        w = g.getWidth();
+        h = g.getHeight();
 
-        top = s.getTop();
-        left = s.getLeft();
+        top = g.getTop();
+        left = g.getLeft();
 
         // center
         gc.setLineDashes(5);
         gc.setLineWidth(1);
-        gc.setStroke(Color.BLACK);
+        gc.setStroke(Color.GRAY);
         gc.strokeOval(left, top, w, h);
 
     }
 
-    private void drawOuterOvalSelected(GraphicsContext gc, Star s)
+    private void drawOuterOvalSelected(GraphicsContext gc, Groupable s)
     {
         double top, bottom, left, right;
         double w, h;
@@ -186,7 +177,7 @@ public class StarView extends StackPane implements Subscriber
         gc.strokeLine(cX, bottom, right, bottom);
         gc.strokeLine(right, cY, right, bottom);
         // to rotate point
-        gc.strokeLine(cX, top, cX, top-40);
+        gc.strokeLine(cX, top, cX, top-35);
 
         //resize point
         gc.setFill(Color.RED);
@@ -198,6 +189,121 @@ public class StarView extends StackPane implements Subscriber
         gc.fillOval(cX-5, top-35, 10, 10);
         gc.strokeOval(cX-5, top-35, 10, 10);
     }
+
+    private void drawGroup(GraphicsContext gc, Groupable g)
+    {
+        for (Groupable child : g.getChildren())
+        {
+            drawStarOrGroup(gc, child);
+        }
+
+        double top, bottom, left, right;
+        double w, h;
+        double cX, cY;
+
+        w = g.getWidth();
+        h = g.getHeight();
+
+        top = g.getTop();
+        bottom = g.getBottom();
+        left = g.getLeft();
+        right = g.getRight();
+
+        // center
+        cX = g.getCenterX();
+        cY = g.getCenterY();
+
+        gc.save();
+        gc.translate(cX, cY);
+        gc.rotate(g.getAngle());
+        gc.translate(-cX, -cY);
+
+        if (this.iModel.isSelected(g))
+        {
+            drawGroupSelected(gc, g);
+        }
+        else
+        {
+            drawGroupUnSelected(gc, g);
+        }
+
+        gc.restore();
+
+    }
+
+    private void drawGroupUnSelected(GraphicsContext gc, Groupable g)
+    {
+        double top, bottom, left, right;
+        double w, h;
+        double cX, cY;
+
+        w = g.getWidth();
+        h = g.getHeight();
+
+        top = g.getTop();
+        bottom = g.getBottom();
+        left = g.getLeft();
+        right = g.getRight();
+
+        cX = g.getCenterX();
+        cY = g.getCenterY();
+
+        gc.setLineDashes(5);
+        gc.setLineWidth(1);
+        gc.setStroke(Color.GRAY);
+        gc.strokeRect(left, top, w, h);
+
+    }
+
+    private void drawGroupSelected(GraphicsContext gc, Groupable g)
+    {
+        double top, bottom, left, right;
+        double w, h;
+        double cX, cY;
+
+        w = g.getWidth();
+        h = g.getHeight();
+
+        top = g.getTop();
+        bottom = g.getBottom();
+        left = g.getLeft();
+        right = g.getRight();
+
+        cX = g.getCenterX();
+        cY = g.getCenterY();
+
+        gc.setLineDashes(5);
+        gc.setLineWidth(1);
+        gc.setStroke(Color.RED);
+        gc.strokeRect(left, top, w, h);
+        gc.strokeLine(cX, top, cX, top-35);
+        gc.setLineDashes();
+
+        //resize point
+        gc.setFill(Color.RED);
+        gc.setStroke(Color.GRAY);
+        gc.setLineDashes();
+        gc.fillOval(right-5, bottom-5, 10, 10);
+        gc.strokeOval(right-5, bottom-5, 10, 10);
+        // to rotate point
+        gc.fillOval(cX-5, top-35, 10, 10);
+        gc.strokeOval(cX-5, top-35, 10, 10);
+
+    }
+
+    private void drawStarOrGroup(GraphicsContext gc, Groupable g)
+    {
+        if (!g.hasChildren())
+        {
+            draw_helper(gc, g);
+            ((Star) g).offScreenBitmap();
+        }
+        else
+        {
+            drawGroup(gc, g);
+        }
+    }
+
 
     public void update()
     {
