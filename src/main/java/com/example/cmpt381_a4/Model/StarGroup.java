@@ -57,6 +57,7 @@ public class StarGroup implements Groupable
         this.right += dX;
     }
 
+    
     @Override
     public void resize(double w, double h)
     {
@@ -93,7 +94,7 @@ public class StarGroup implements Groupable
     }
 
     @Override
-    public Point2D unrotatedStar(double x, double y)
+    public Point2D unrotated(double x, double y)
     {
         Rotate r;
         Point2D p, u;
@@ -192,8 +193,19 @@ public class StarGroup implements Groupable
     @Override
     public boolean contains(double x, double y)
     {
-        if (x >= this.left && x <= this.right &&
-        y >= this.top && y <= this.bottom)
+        double handleSize;
+        double hW, hH;
+        double uX, uY;
+        Point2D u;
+
+        u = unrotated(x, y);
+        uX = u.getX();
+        uY = u.getY();
+
+        hW = getWidth()/2;
+        hH = getHeight()/2;
+
+        if (uX >= -hW && uX <= hW && uY >= -hH && uY <= hH)
         {
             return true;
         }
@@ -202,10 +214,6 @@ public class StarGroup implements Groupable
 
     public void setGroupSize()
     {
-        if (this.children.isEmpty())
-        {
-            return;
-        }
         // initialize to first start
         Groupable gFirst = this.children.getFirst();
         this.top = gFirst.getTop();
@@ -224,8 +232,6 @@ public class StarGroup implements Groupable
             this.right = Math.max(this.right, g.getRight());
         }
     }
-
-
 
 
 }
