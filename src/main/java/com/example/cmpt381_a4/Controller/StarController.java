@@ -22,13 +22,16 @@ public class StarController
     private StarModel model;
     private InteractionModel iModel;
 
+    /* reference object that will apply to other objects*/
     private Groupable selectedRef;
+
+    /* saved value for use in another stage*/
     private double prevX, prevY;
     private double prevCX, prevCY;
     private double dX, dY;
     private double prevAngle;
 
-    /* size redo/undo tool*/
+    /* initial value saver, for undo/redo feature*/
     private Map<Groupable, double[]> initSizeSave = new HashMap<>();
     private Map<Groupable, Double> initAngleSave = new HashMap<>();
     private enum InteractionState
@@ -59,6 +62,7 @@ public class StarController
         {
             case READY ->
             {
+                // if the mouse click on handle
                 Groupable sResize = this.iModel.getResizeHandle(x, y);
                 if (sResize != null)
                 {
@@ -69,8 +73,8 @@ public class StarController
                     for (Groupable g : this.iModel.getSelection())
                     {
                         this.initSizeSave.put(g, new double[]{g.getWidth(), g.getHeight()});
-
                     }
+                    this.iModel.setLastCommand("started resize");
                     this.state = InteractionState.RESIZING;
                     return;
                 }
@@ -80,21 +84,24 @@ public class StarController
                 {
                     this.selectedRef = sRotate;
 
+                    // assigned object to get delta value in the next stage
                     double cX = sRotate.getCenterX();
                     double cY = sRotate.getCenterY();
                     this.prevAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
 
-                    // assigned initial size of objects
+                    // assigned initial size of objects for undo/redo
                     this.initAngleSave.clear();
                     for (Groupable g : this.iModel.getSelection())
                     {
                         this.initAngleSave.put(g, g.getAngle());
 
                     }
+                    this.iModel.setLastCommand("started rotate");
                     this.state = InteractionState.ROTATING;
                     return;
                 }
 
+                // the object that the mouse click
                 Groupable ws = this.model.whichGroupable(x, y);
                 if (ws != null)
                 {
@@ -105,19 +112,22 @@ public class StarController
                     }
                     else
                     {
+                        // regular selection
                         if (!this.iModel.isSelected(ws))
                         {
                             this.iModel.setSelection(ws);
                         }
                     }
-                    // initial lotion assigned
+                    // initial location assigned, utilize for undo/redo
                     this.selectedRef = ws;
                     this.prevCX = this.selectedRef.getCenterX();
                     this.prevCY = this.selectedRef.getCenterY();
+                    this.iModel.setLastCommand("started move");
                     this.state = InteractionState.DRAGGING;
                     return;
                 }
 
+                // cancel all the selected and selected the one that mouse click, standard behavior
                 if (!e.isControlDown())
                 {
                     this.iModel.clearSelection();
@@ -152,7 +162,7 @@ public class StarController
             }
             case RESIZING_FOR_CREATE ->
             {
-
+                // can do with only for Star object
                 this.model.resizeForCreate((Star) this.iModel.getSelected(), x, y);
             }
             case RESIZING ->
@@ -162,9 +172,11 @@ public class StarController
 
                 Point2D p = this.iModel.unrotated(this.selectedRef, x, y);
 
+                // width = center*2
                 double uW = p.getX()*2;
                 double uH = p.getY()*2;
 
+                // ratio will adjust size for the object
                 double ratioW = uW/w;
                 double ratioH = uH/h;
 
@@ -191,6 +203,7 @@ public class StarController
 
                 for (Groupable g : this.iModel.getSelection())
                 {
+                    // angle increase/decrease by delta
                     this.model.setAngle(g, g.getAngle() + deltaAngle);
                 }
                 this.prevAngle = currAngle;
@@ -207,6 +220,8 @@ public class StarController
             {
                 this.iModel.clearSelection();
             }
+            // this will help for getting delta value as postX - preX = deltaX
+            // convenient for undo/redo
             case RESIZING_FOR_CREATE ->
             {
                 this.iModel.setLastCommand("finished crete");
@@ -230,6 +245,7 @@ public class StarController
                             initW, initH, g.getWidth(), g.getHeight());
                     this.iModel.pushUndoStack(cmd);
                 }
+                this.iModel.setLastCommand("finished resize");
             }
 
             case DRAGGING ->
@@ -240,6 +256,8 @@ public class StarController
                 double currY = this.selectedRef.getCenterY();
                 Command cmd = new MoveCommand(this.model, gL, currX-this.prevCX, currY-this.prevCY);
                 this.iModel.pushUndoStack(cmd);
+
+                this.iModel.setLastCommand("finished move");
             }
 
             case ROTATING ->
@@ -251,16 +269,14 @@ public class StarController
                     Command cmd = new RotateCommand(this.model, g, g.getAngle()-initAngleG);
                     this.iModel.pushUndoStack(cmd);
                 }
+                this.iModel.setLastCommand("finished rotate");
             }
 
         }
         this.initSizeSave.clear();
         this.initAngleSave.clear();
-        this.prevCX = 0;
-        this.prevCY = 0;
         this.selectedRef = null;
         this.state = InteractionState.READY;
-
     }
 
     public void handleKeyPressed(KeyEvent e)
@@ -318,6 +334,7 @@ public class StarController
 
     }
 
+    /* right hand click cleared all the selection*/
     public void handleMouseClicked(MouseEvent e)
     {
         if (e.getButton() == MouseButton.SECONDARY)
@@ -330,26 +347,4 @@ public class StarController
 
     }
 
-    private void controlHandleHelper(MouseEvent e, Star ws)
-    {
-        if (ws != null)
-        {
-            if (e.isControlDown())
-            {
-                System.out.println("CONTROL");
-                this.iModel.selectionControlButton(ws);
-            }
-            else
-            {
-                this.iModel.setSelection(ws);
-            }
-        }
-        else
-        {
-            if (!e.isControlDown())
-            {
-                this.iModel.clearSelection();
-            }
-        }
-    }
 }

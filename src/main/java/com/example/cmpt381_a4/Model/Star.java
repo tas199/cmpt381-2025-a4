@@ -187,6 +187,7 @@ public class Star implements Groupable
     }
 
     /* object bitmap*/
+    // Ref: CMPT381: BitmapDemo2025
     public void offScreenBitmap()
     {
         double w, h;

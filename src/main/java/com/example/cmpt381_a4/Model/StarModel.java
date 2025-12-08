@@ -146,6 +146,7 @@ public class StarModel
         }
         this.starGroups.add(sg);
 
+        this.subs.notifySubscribers();
         return sg;
     }
     public List<Groupable> unGroup(Groupable g)
@@ -162,6 +163,7 @@ public class StarModel
             }
             this.starGroups.remove(g);
         }
+        this.subs.notifySubscribers();
         return gL;
     }
 

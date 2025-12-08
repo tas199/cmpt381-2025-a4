@@ -11,6 +11,7 @@ import javafx.geometry.Point2D;
 
 import java.util.ArrayList;
 
+// Ref: CMPT381: Lab_10_grouping
 public interface Groupable
 {
     /* differentiate Star and StarGroup  */

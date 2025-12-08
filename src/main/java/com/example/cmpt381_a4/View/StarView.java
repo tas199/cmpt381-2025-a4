@@ -40,7 +40,7 @@ public class StarView extends StackPane implements Subscriber
         this.myCanvas = new Canvas(1500, 900);
         this.gc = myCanvas.getGraphicsContext2D();
 
-        this.prevCommand = "";
+        this.prevCommand = "Application Start";
         this.prevUndoStack = 0;
         this.prevRedoStack = 0;
 

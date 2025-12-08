@@ -222,10 +222,12 @@ public class InteractionModel
         }
     }
 
+    /* push behavior in stack of undo*/
     public void pushUndoStack(Command c)
     {
         this.undoStack.push(c);
         this.redoStack.clear();
+        this.subs.notifySubscribers();
     }
 
     public int undoStackSize()
@@ -236,6 +238,8 @@ public class InteractionModel
     {
         return redoStack.size();
     }
+
+    /* behaviour command*/
     public void setLastCommand(String s)
     {
         this.lastCommand = s;
@@ -245,10 +249,6 @@ public class InteractionModel
     {
         return this.lastCommand;
     }
-
-
-
-
 
 
 }

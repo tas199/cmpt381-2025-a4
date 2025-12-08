@@ -1,9 +1,11 @@
+/*
+Name: Tanakan Sojisirikul
+NSID: tas199
+Student#: 11175553
+Course: CMPT381-01 T05
+*/
+
 package com.example.cmpt381_a4.Model;
-
-import javafx.scene.input.MouseEvent;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class ResizeCommand implements Command
 {
