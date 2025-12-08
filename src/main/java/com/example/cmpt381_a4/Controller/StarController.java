@@ -24,11 +24,13 @@ public class StarController
 
     private Groupable selectedRef;
     private double prevX, prevY;
+    private double prevCX, prevCY;
     private double dX, dY;
     private double prevAngle;
 
     /* size redo/undo tool*/
     private Map<Groupable, double[]> prevSize = new HashMap<>();
+    private Map<Groupable, double[]> prevLocation = new HashMap<>();
     private enum InteractionState
     {
         READY, CREATED, DRAGGING, RESIZING, RESIZING_FOR_CREATE, ROTATING
@@ -62,7 +64,7 @@ public class StarController
                 {
                     this.selectedRef = sResize;
 
-                    // assigned prevSize of objects
+                    // assigned initial size of objects
                     this.prevSize.clear();
                     for (Groupable g : this.iModel.getSelection())
                     {
@@ -101,6 +103,10 @@ public class StarController
                             this.iModel.setSelection(ws);
                         }
                     }
+                    // initial lotion assigned
+                    this.selectedRef = ws;
+                    this.prevCX = this.selectedRef.getCenterX();
+                    this.prevCY = this.selectedRef.getCenterY();
                     this.state = InteractionState.DRAGGING;
                     return;
                 }
@@ -218,8 +224,19 @@ public class StarController
                     this.iModel.pushUndoStack(cmd);
                 }
             }
+            case DRAGGING ->
+            {
+                List<Groupable> gL = this.iModel.getSelection();
+
+                double currX = this.selectedRef.getCenterX();
+                double currY = this.selectedRef.getCenterY();
+                Command cmd = new MoveCommand(this.model, gL, currX-this.prevCX, currY-this.prevCY);
+                this.iModel.pushUndoStack(cmd);
+            }
         }
         this.prevSize.clear();
+        this.prevCX = 0;
+        this.prevCY = 0;
         this.selectedRef = null;
         this.state = InteractionState.READY;
 
