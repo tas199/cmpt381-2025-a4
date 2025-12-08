@@ -192,6 +192,7 @@ public class InteractionModel
     }
 
     /* undo/redo tools*/
+    // Ref: CMPT381: UndoRedoLab2025
     public void undo()
     {
         if(!undoStack.isEmpty())
@@ -238,6 +239,7 @@ public class InteractionModel
     public void setLastCommand(String s)
     {
         this.lastCommand = s;
+        this.subs.notifySubscribers();
     }
     public String getLastCommand()
     {

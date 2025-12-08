@@ -258,9 +258,9 @@ public class StarController
                 System.out.println("UNGROUP");
                 if (this.iModel.getSelection().size() == 1)
                 {
-                    Groupable g = this.iModel.getSelection().getFirst();
-                    List<Groupable> gL = this.model.unGroup(g);
-                    this.iModel.clearSelection();
+                    Command cmd = new UngroupCommand(this.model, this.iModel, this.iModel.getSelection());
+                    cmd.doit();
+                    this.iModel.pushUndoStack(cmd);
                 }
             }
 
