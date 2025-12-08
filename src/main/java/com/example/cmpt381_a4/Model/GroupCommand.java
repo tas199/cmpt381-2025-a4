@@ -14,19 +14,19 @@ public class GroupCommand implements Command
 {
     private StarModel model;
     private InteractionModel iModel;
-    private List<Groupable> starGroups;
+    private List<Groupable> children;
 
     public GroupCommand(StarModel model, InteractionModel im, List<Groupable> gL)
     {
         this.model = model;
         this.iModel = im;
-        this.starGroups = new ArrayList<>(gL);
+        this.children = new ArrayList<>(gL);
     }
 
     @Override
     public void doit()
     {
-        Groupable g = this.model.doGroup(this.starGroups);
+        Groupable g = this.model.doGroup(this.children);
         this.iModel.setSelection(g);
     }
 
@@ -37,6 +37,7 @@ public class GroupCommand implements Command
         {
             Groupable g = this.iModel.getSelection().getFirst();
             this.model.unGroup(g);
+            this.iModel.setSelection(this.children);
         }
     }
 }

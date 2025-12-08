@@ -14,7 +14,7 @@ public class RotateCommand implements Command
     public RotateCommand(StarModel model, List<Groupable> gL, double initA)
     {
         this.model = model;
-        this.children = gL;
+        this.children = new ArrayList<>(gL);
         this.initAngle = initA;
     }
 

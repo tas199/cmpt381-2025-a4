@@ -133,17 +133,19 @@ public class StarModel
         return null;
     }
 
-    /* undo/redo tool*/
+    /* grouping tool tool*/
     public Groupable doGroup(List<Groupable> gL)
     {
         StarGroup sg;
 
+        // create container for a new group
         sg = new StarGroup();
         for (Groupable g : gL)
         {
             sg.addChildren(g);
             this.starGroups.remove(g);
         }
+        // add as new group object after remove each individual object
         this.starGroups.add(sg);
 
         this.subs.notifySubscribers();
@@ -158,9 +160,11 @@ public class StarModel
         {
             for (Groupable child : g.getChildren())
             {
+                // become individual object in list
                 this.starGroups.add(child);
                 gL.add(child);
             }
+            // remove pre-group
             this.starGroups.remove(g);
         }
         this.subs.notifySubscribers();

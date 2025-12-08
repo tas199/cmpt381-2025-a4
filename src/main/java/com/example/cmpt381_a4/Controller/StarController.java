@@ -32,7 +32,6 @@ public class StarController
     private double prevAngle;
 
     /* initial value saver, for undo/redo feature*/
-    private Map<Groupable, double[]> initSizeSave = new HashMap<>();
     private Double initWSave;
     private Double initHSave;
     private Double initAngleSave;
@@ -261,7 +260,6 @@ public class StarController
             }
 
         }
-        this.initSizeSave.clear();
         this.selectedRef = null;
         this.state = InteractionState.READY;
     }

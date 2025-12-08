@@ -7,18 +7,21 @@ Course: CMPT381-01 T05
 
 package com.example.cmpt381_a4.Model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ResizeCommand implements Command
 {
     private StarModel model;
     private List<Groupable> children;
+
+    /* delta value*/
     private double dW, dH;
 
     public ResizeCommand(StarModel m, List<Groupable> gL, double dW, double dH)
     {
         this.model = m;
-        this.children = gL;
+        this.children = new ArrayList<>(gL);
         this.dW = dW;
         this.dH = dH;
     }
