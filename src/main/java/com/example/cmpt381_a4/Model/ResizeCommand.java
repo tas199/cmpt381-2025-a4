@@ -7,31 +7,37 @@ Course: CMPT381-01 T05
 
 package com.example.cmpt381_a4.Model;
 
+import java.util.List;
+
 public class ResizeCommand implements Command
 {
     private StarModel model;
-    private Groupable groupable;
-    private double prevW, prevH;
-    private double newW, newH;
-    public ResizeCommand(StarModel m, Groupable g, double pW, double pH, double nW, double nH)
+    private List<Groupable> children;
+    private double dW, dH;
+
+    public ResizeCommand(StarModel m, List<Groupable> gL, double dW, double dH)
     {
         this.model = m;
-        this.groupable = g;
-        this.prevW = pW;
-        this.prevH = pH;
-        this.newW = nW;
-        this.newH = nH;
+        this.children = gL;
+        this.dW = dW;
+        this.dH = dH;
     }
 
     @Override
     public void doit()
     {
-        this.model.resize(this.groupable, this.newW, this.newH);
+        for (Groupable g : this.children)
+        {
+            this.model.resize(g, g.getWidth()+this.dW, g.getHeight()+this.dH);
+        }
     }
 
     @Override
     public void undo()
     {
-        this.model.resize(this.groupable, this.prevW, this.prevH);
+        for (Groupable g : this.children)
+        {
+            this.model.resize(g, g.getWidth()-this.dW, g.getHeight()-this.dH);
+        }
     }
 }

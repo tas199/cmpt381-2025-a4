@@ -33,6 +33,8 @@ public class StarController
 
     /* initial value saver, for undo/redo feature*/
     private Map<Groupable, double[]> initSizeSave = new HashMap<>();
+    private Double initWSave;
+    private Double initHSave;
     private Double initAngleSave;
     private enum InteractionState
     {
@@ -67,13 +69,10 @@ public class StarController
                 if (sResize != null)
                 {
                     this.selectedRef = sResize;
-
                     // assigned initial size of objects
-                    this.initSizeSave.clear();
-                    for (Groupable g : this.iModel.getSelection())
-                    {
-                        this.initSizeSave.put(g, new double[]{g.getWidth(), g.getHeight()});
-                    }
+                    this.initWSave = sResize.getWidth();
+                    this.initHSave = sResize.getHeight();
+
                     this.iModel.setLastCommand("started resize");
                     this.state = InteractionState.RESIZING;
                     return;
@@ -83,7 +82,7 @@ public class StarController
                 if (sRotate != null)
                 {
                     this.selectedRef = sRotate;
-                    // assigned initial size of objects for undo/redo
+                    // assigned initial angle of objects for undo/redo
                     this.initAngleSave = sRotate.getAngle();
 
                     // assigned object to get delta value in the next stage
@@ -231,16 +230,13 @@ public class StarController
             }
             case RESIZING ->
             {
-                for (Groupable g : this.iModel.getSelection())
-                {
-                    double[] initSizeG = this.initSizeSave.get(g);
-                    double initW = initSizeG[0];
-                    double initH = initSizeG[1];
+                List<Groupable> gL = this.iModel.getSelection();
 
-                    Command cmd = new ResizeCommand(this.model, g,
-                            initW, initH, g.getWidth(), g.getHeight());
-                    this.iModel.pushUndoStack(cmd);
-                }
+                double newW = this.selectedRef.getWidth();
+                double newH = this.selectedRef.getHeight();
+                Command cmd = new ResizeCommand(this.model, gL, newW-this.initWSave, newH-initHSave);
+                this.iModel.pushUndoStack(cmd);
+
                 this.iModel.setLastCommand("finished resize");
             }
 
