@@ -29,8 +29,8 @@ public class StarController
     private double prevAngle;
 
     /* size redo/undo tool*/
-    private Map<Groupable, double[]> prevSize = new HashMap<>();
-    private Map<Groupable, double[]> prevLocation = new HashMap<>();
+    private Map<Groupable, double[]> initSizeSave = new HashMap<>();
+    private Map<Groupable, Double> initAngleSave = new HashMap<>();
     private enum InteractionState
     {
         READY, CREATED, DRAGGING, RESIZING, RESIZING_FOR_CREATE, ROTATING
@@ -65,10 +65,10 @@ public class StarController
                     this.selectedRef = sResize;
 
                     // assigned initial size of objects
-                    this.prevSize.clear();
+                    this.initSizeSave.clear();
                     for (Groupable g : this.iModel.getSelection())
                     {
-                        this.prevSize.put(g, new double[]{g.getWidth(), g.getHeight()});
+                        this.initSizeSave.put(g, new double[]{g.getWidth(), g.getHeight()});
 
                     }
                     this.state = InteractionState.RESIZING;
@@ -84,6 +84,13 @@ public class StarController
                     double cY = sRotate.getCenterY();
                     this.prevAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
 
+                    // assigned initial size of objects
+                    this.initAngleSave.clear();
+                    for (Groupable g : this.iModel.getSelection())
+                    {
+                        this.initAngleSave.put(g, g.getAngle());
+
+                    }
                     this.state = InteractionState.ROTATING;
                     return;
                 }
@@ -215,15 +222,16 @@ public class StarController
             {
                 for (Groupable g : this.iModel.getSelection())
                 {
-                    double[] prevSizeG = this.prevSize.get(g);
-                    double prevW = prevSizeG[0];
-                    double prevH = prevSizeG[1];
+                    double[] initSizeG = this.initSizeSave.get(g);
+                    double initW = initSizeG[0];
+                    double initH = initSizeG[1];
 
                     Command cmd = new ResizeCommand(this.model, g,
-                            prevW, prevH, g.getWidth(), g.getHeight());
+                            initW, initH, g.getWidth(), g.getHeight());
                     this.iModel.pushUndoStack(cmd);
                 }
             }
+
             case DRAGGING ->
             {
                 List<Groupable> gL = this.iModel.getSelection();
@@ -233,8 +241,21 @@ public class StarController
                 Command cmd = new MoveCommand(this.model, gL, currX-this.prevCX, currY-this.prevCY);
                 this.iModel.pushUndoStack(cmd);
             }
+
+            case ROTATING ->
+            {
+                for (Groupable g : this.iModel.getSelection())
+                {
+                    double initAngleG = this.initAngleSave.get(g);
+
+                    Command cmd = new RotateCommand(this.model, g, g.getAngle()-initAngleG);
+                    this.iModel.pushUndoStack(cmd);
+                }
+            }
+
         }
-        this.prevSize.clear();
+        this.initSizeSave.clear();
+        this.initAngleSave.clear();
         this.prevCX = 0;
         this.prevCY = 0;
         this.selectedRef = null;
