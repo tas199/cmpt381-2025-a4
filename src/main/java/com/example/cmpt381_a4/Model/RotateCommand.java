@@ -6,28 +6,34 @@ import java.util.List;
 public class RotateCommand implements Command
 {
     private StarModel model;
-    private Groupable groupable;
+    private List<Groupable> children;
 
-    private double deltaAngle;
+    private double initAngle;
 
 
-    public RotateCommand(StarModel model, Groupable g, double a)
+    public RotateCommand(StarModel model, List<Groupable> gL, double initA)
     {
         this.model = model;
-        this.groupable = g;
-        this.deltaAngle = a;
+        this.children = gL;
+        this.initAngle = initA;
     }
 
     @Override
     public void doit()
     {
-        this.model.setAngle(this.groupable, this.groupable.getAngle()+this.deltaAngle);
+        for (Groupable g : this.children)
+        {
+            this.model.setAngle(g, g.getAngle() + this.initAngle);
+        }
+
     }
 
     @Override
     public void undo()
     {
-
-        this.model.setAngle(this.groupable, this.groupable.getAngle()-this.deltaAngle);
+        for (Groupable g : this.children)
+        {
+            this.model.setAngle(g, g.getAngle() - this.initAngle);
+        }
     }
 }

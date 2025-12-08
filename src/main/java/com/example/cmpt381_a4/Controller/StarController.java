@@ -33,7 +33,7 @@ public class StarController
 
     /* initial value saver, for undo/redo feature*/
     private Map<Groupable, double[]> initSizeSave = new HashMap<>();
-    private Map<Groupable, Double> initAngleSave = new HashMap<>();
+    private Double initAngleSave;
     private enum InteractionState
     {
         READY, CREATED, DRAGGING, RESIZING, RESIZING_FOR_CREATE, ROTATING
@@ -83,6 +83,8 @@ public class StarController
                 if (sRotate != null)
                 {
                     this.selectedRef = sRotate;
+                    // assigned initial size of objects for undo/redo
+                    this.initAngleSave = sRotate.getAngle();
 
                     // assigned object to get delta value in the next stage
                     double cX = sRotate.getCenterX();
@@ -90,12 +92,6 @@ public class StarController
                     this.prevAngle = Math.toDegrees(Math.atan2(y-cY, x-cX));
 
                     // assigned initial size of objects for undo/redo
-                    this.initAngleSave.clear();
-                    for (Groupable g : this.iModel.getSelection())
-                    {
-                        this.initAngleSave.put(g, g.getAngle());
-
-                    }
                     this.iModel.setLastCommand("started rotate");
                     this.state = InteractionState.ROTATING;
                     return;
@@ -262,19 +258,14 @@ public class StarController
 
             case ROTATING ->
             {
-                for (Groupable g : this.iModel.getSelection())
-                {
-                    double initAngleG = this.initAngleSave.get(g);
+                double newAngle = this.selectedRef.getAngle();
+                Command cmd = new RotateCommand(this.model, this.iModel.getSelection(), newAngle-this.initAngleSave);
+                this.iModel.pushUndoStack(cmd);
 
-                    Command cmd = new RotateCommand(this.model, g, g.getAngle()-initAngleG);
-                    this.iModel.pushUndoStack(cmd);
-                }
-                this.iModel.setLastCommand("finished rotate");
             }
 
         }
         this.initSizeSave.clear();
-        this.initAngleSave.clear();
         this.selectedRef = null;
         this.state = InteractionState.READY;
     }
