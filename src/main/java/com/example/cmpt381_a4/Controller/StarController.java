@@ -109,6 +109,7 @@ public class StarController
                 {
                     this.iModel.clearSelection();
                 }
+                this.iModel.setLastCommand("started crete");
                 this.state = InteractionState.CREATED;
 
             }
@@ -133,7 +134,6 @@ public class StarController
                 Command cmd = new CreateCommand(this.model, g);
                 cmd.doit();
                 this.iModel.pushUndoStack(cmd);
-                //this.model.addStar(g);
                 this.iModel.setSelection(g);
                 this.state = InteractionState.RESIZING_FOR_CREATE;
             }
@@ -196,9 +196,11 @@ public class StarController
             }
             case RESIZING_FOR_CREATE ->
             {
+                this.iModel.setLastCommand("finished crete");
                 Groupable g = this.iModel.getSelected();
                 if (! ((Star) g).isDragRightBottom())
                 {
+                    this.iModel.setLastCommand("finished not-create");
                     this.model.removeStar(g);
                     this.iModel.clearSelection();
                 }
@@ -237,10 +239,6 @@ public class StarController
                     Command cmd = new DeleteCommand(this.model, this.iModel.getSelection());
                     cmd.doit();
                     this.iModel.pushUndoStack(cmd);
-//                for (Groupable g : this.iModel.getSelection())
-//                {
-//                    this.model.removeStar(g);
-//                }
                     this.iModel.clearSelection();
                 }
             }
@@ -249,8 +247,9 @@ public class StarController
                 System.out.println("GROUP");
                 if (!this.iModel.isSelectionEmpty())
                 {
-                    Groupable g = this.model.doGroup(this.iModel.getSelection());
-                    iModel.setSelection(g);
+                    Command cmd = new GroupCommand(this.model, this.iModel, this.iModel.getSelection());
+                    cmd.doit();
+                    this.iModel.pushUndoStack(cmd);
                 }
             }
 

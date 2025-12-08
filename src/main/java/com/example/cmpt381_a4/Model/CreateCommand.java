@@ -8,12 +8,12 @@ Course: CMPT381-01 T05
 
 package com.example.cmpt381_a4.Model;
 
-public class createCommand implements Command
+public class CreateCommand implements Command
 {
     private StarModel model;
     private Groupable groupable;
 
-    public createCommand(StarModel model, Groupable g)
+    public CreateCommand(StarModel model, Groupable g)
     {
         this.model = model;
         this.groupable = g;
