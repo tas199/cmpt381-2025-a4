@@ -13,7 +13,10 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 public class StarController
 {
     private StarModel model;
@@ -24,6 +27,8 @@ public class StarController
     private double dX, dY;
     private double prevAngle;
 
+    /* size redo/undo tool*/
+    private Map<Groupable, double[]> prevSize = new HashMap<>();
     private enum InteractionState
     {
         READY, CREATED, DRAGGING, RESIZING, RESIZING_FOR_CREATE, ROTATING
@@ -56,6 +61,14 @@ public class StarController
                 if (sResize != null)
                 {
                     this.selectedRef = sResize;
+
+                    // assigned prevSize of objects
+                    this.prevSize.clear();
+                    for (Groupable g : this.iModel.getSelection())
+                    {
+                        this.prevSize.put(g, new double[]{g.getWidth(), g.getHeight()});
+
+                    }
                     this.state = InteractionState.RESIZING;
                     return;
                 }
@@ -145,7 +158,6 @@ public class StarController
                 for (Groupable g : this.iModel.getSelection())
                 {
                     this.model.resize(g, g.getWidth()*ratioW, g.getHeight()*ratioH);
-
                 }
 
             }
@@ -191,7 +203,21 @@ public class StarController
                     this.iModel.clearSelection();
                 }
             }
+            case RESIZING ->
+            {
+                for (Groupable g : this.iModel.getSelection())
+                {
+                    double[] prevSizeG = this.prevSize.get(g);
+                    double prevW = prevSizeG[0];
+                    double prevH = prevSizeG[1];
+
+                    Command cmd = new ResizeCommand(this.model, g,
+                            prevW, prevH, g.getWidth(), g.getHeight());
+                    this.iModel.pushUndoStack(cmd);
+                }
+            }
         }
+        this.prevSize.clear();
         this.selectedRef = null;
         this.state = InteractionState.READY;
 
